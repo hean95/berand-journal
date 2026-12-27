@@ -8,13 +8,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0b1124">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--acg:139,152,255;--bg:#0b1124;--card:#141c36;--c2:#1c2648;--ln:#28335e;--tx:#eef1fb;--mu:#8f9abf;--ac:#8b98ff;--acd:#2a3478;--up:#3ddc97;--upb:#123f33;--dn:#ff6b7a;--dnb:#4a1c2a;--wn:#f5c451}
+:root{color-scheme:dark;--acg:132,146,255;--bg:#0b0e17;--card:#141826;--c2:#1c2132;--ln:#262c41;--tx:#edf0f8;--mu:#8b93ad;--ac:#8492ff;--acd:#252c5c;--up:#34d399;--upb:#0f3a2c;--dn:#fb7185;--dnb:#45192a;--wn:#fbbf24}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,.n,.k b,.cal b,.pl{font-family:"Barlow Semi Condensed","Source Sans 3",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Figtree",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.n,.k b,.cal b,.pl{font-family:"Archivo",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:0}
 .mu{color:var(--mu);font-size:14px}.up{color:var(--up)}.dn{color:var(--dn)}.wn{color:var(--wn)}
 button{font:inherit;font-size:15px;font-weight:600;color:var(--tx);background:var(--c2);border:1px solid var(--ln);border-radius:10px;min-height:40px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s}
@@ -44,6 +44,13 @@ label{display:block;font-size:13px;color:var(--mu)}input[type=date]{text-align:s
 [data-modo=claro] .nota{color:var(--mu)}
 [data-modo=claro] button.dg{border-color:#f0b3bd}
 [data-modo=claro] .modo button[aria-pressed=true]{color:var(--tx)}
+
+/* ---- identidad Berand ---- */
+h1,h2,h3,.n,.pl,.sym{font-stretch:112%}
+h2{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}h2::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--ac);flex:none}
+.card{border:0;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+[data-modo=claro] .card{background:var(--card);box-shadow:0 1px 2px rgba(18,26,51,.06),0 4px 14px rgba(18,26,51,.05)}
+button{border-radius:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -52,7 +59,7 @@ label{display:block;font-size:13px;color:var(--mu)}input[type=date]{text-align:s
 <style>
 .top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--bg);border-bottom:1px solid var(--ln)}
 .brand{display:flex;align-items:center;gap:10px}
-.brand img{width:30px;height:30px;border-radius:8px}.hsel{display:block;color:var(--mu)}.hsel select{width:auto;min-height:0;padding:0 16px 0 0;margin:0;border:0;background:none;color:var(--ac);font-size:12px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 6px) 55%,calc(100% - 2px) 55%;background-size:4px 4px;background-repeat:no-repeat;cursor:pointer}.brand b{display:block;font-family:"Barlow Semi Condensed";font-size:20px;line-height:1.05}.brand span{font-size:11px;color:var(--mu)}
+.brand img{width:30px;height:30px;border-radius:8px}.hsel{display:block;color:var(--mu)}.hsel select{width:auto;min-height:0;padding:0 16px 0 0;margin:0;border:0;background:none;color:var(--ac);font-size:12px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 6px) 55%,calc(100% - 2px) 55%;background-size:4px 4px;background-repeat:no-repeat;cursor:pointer}.brand b{display:block;font-family:"Archivo";font-size:20px;line-height:1.05}.brand span{font-size:11px;color:var(--mu)}
 #demo{margin:10px 16px 0;background:var(--acd);border-radius:12px;padding:8px 12px;font-size:14px}
 main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-inset-bottom))}
 </style>
@@ -74,17 +81,17 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 </section>
 
 <div id="app" hidden>
-<header class="top"><div class="brand"><img src="icon-192.png" alt=""><div><b id="ttl">Inicio</b><label class="hsel"><select id="hplan" aria-label="Plan activo"></select></label></div></div><button id="ircta" class="ic" aria-label="Tu cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></header>
+<header class="top"><div class="brand"><h1 id="ttl">Inicio</h1><label class="hsel"><select id="hplan" aria-label="Plan activo"></select></label></div><button id="ircta" class="ava" aria-label="Tu cuenta y ajustes"><span id="avat">B</span></button></header>
 <p id="demo" hidden>Estás viendo datos de ejemplo. Nada se guarda.</p>
 <main>
 
 <style>
 .hero{background:linear-gradient(150deg,#26317a,#141c36 70%);border-color:#3a46a0}
-.hero .n{font-size:34px;font-weight:700;line-height:1.05}.hero .n2{font-family:"Barlow Semi Condensed";font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero .n{font-size:34px;font-weight:700;line-height:1.05}.hero .n2{font-family:"Archivo";font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .hrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-end}
 .per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .per div{background:rgba(11,17,36,.45);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
-.per span{display:block;font-size:11px;color:var(--mu)}.per b{display:block;font-family:"Barlow Semi Condensed";font-size:20px;font-variant-numeric:tabular-nums}.per small{display:block;font-size:11px;color:var(--mu);line-height:1.3}
+.per span{display:block;font-size:11px;color:var(--mu)}.per b{display:block;font-family:"Archivo";font-size:20px;font-variant-numeric:tabular-nums}.per small{display:block;font-size:11px;color:var(--mu);line-height:1.3}
 .k{position:relative}.inf{position:absolute;top:6px;right:6px;width:24px;height:24px;min-height:0;padding:0;border:0;background:none;color:var(--mu);font-size:13px;font-weight:700;border-radius:50%}
 .inf:hover{color:var(--ac)}
 #pop{position:fixed;z-index:12;max-width:280px;background:#26305a;border:1px solid #3a4680;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -93,11 +100,11 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 .k{margin-top:0;padding:10px 11px;border-radius:14px}.k span{display:block;padding-inline-end:20px;font-size:12px;color:var(--mu);line-height:1.2;min-height:2.4em}.k b{display:block;font-size:22px;font-weight:700;margin-top:2px;line-height:1.15}.k small{display:block;font-size:11px;color:var(--mu);line-height:1.25}
 #eq{display:block;width:100%;height:150px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
-.cmp div{background:var(--c2);border-radius:12px;padding:10px}.cmp b{display:block;font-family:"Barlow Semi Condensed";font-size:22px}.cmp .mu{font-size:13px}
+.cmp div{background:var(--c2);border-radius:12px;padding:10px}.cmp b{display:block;font-family:"Archivo";font-size:22px}.cmp .mu{font-size:13px}
 </style>
 <section id="v-ini">
-<div class="card hero"><div class="hrow"><div><span class="mu">Saldo</span><div class="n2" id="hsal">—</div></div><div style="text-align:end"><span class="mu">Resultado total</span><div class="n" id="hnum">$0</div></div></div>
-<div class="mu" id="hsub" style="text-align:end;font-size:13px"></div>
+<div class="card hero"><div class="hrow"><div><span class="hl">Resultado total</span><div class="n" id="hnum">$0</div></div><div class="sal"><span class="hl">Saldo</span><b id="hsal">—</b></div></div>
+<div class="hsub" id="hsub"></div>
 <div class="per" id="hper"></div></div>
 <div class="g3" id="kpis"></div>
 <div class="card"><h2>Curva de resultado</h2><p class="mu" style="margin:-8px 0 8px">Ganancia acumulada de tus trades cerrados</p><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg></div>
@@ -137,15 +144,15 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <style>
 .tr{border-top:1px solid var(--ln)}.tr:first-child{border-top:0}
 .tr>button{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:12px;background:none;border:0;border-radius:0;padding:10px 0;text-align:start;font-weight:400;min-height:0}.tr>button:active{transform:none}
-.ico{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:"Barlow Semi Condensed";font-weight:700;font-size:13px}
+.ico{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:"Archivo";font-weight:700;font-size:13px}
 .ico.c{background:#173b3b;color:#59e3c2}.ico.p{background:#3b1d3b;color:#f08ad8}
-.tr .mid{flex:1;line-height:1.3}.tr .sym{font-family:"Barlow Semi Condensed";font-weight:700;font-size:19px}.tr .mid .mu{font-size:13px}
+.tr .mid{flex:1;line-height:1.3}.tr .sym{font-family:"Archivo";font-weight:700;font-size:19px}.tr .mid .mu{font-size:13px}
 .chip{display:inline-block;font-size:12px;background:var(--c2);border:1px solid var(--ln);border-radius:7px;padding:1px 7px;margin-inline-start:6px;vertical-align:3px;color:var(--mu)}
 .pl{font-size:19px;font-weight:700;white-space:nowrap}.pl small{display:block;font-size:12px;font-weight:600;text-align:end}
 .det{border-top:1px solid var(--ln);padding:12px 0 14px}
 .io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .io div{background:var(--c2);border-radius:12px;padding:9px 11px}.io span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
-.io b{display:block;font-family:"Barlow Semi Condensed";font-size:22px;font-variant-numeric:tabular-nums}
+.io b{display:block;font-family:"Archivo";font-size:22px;font-variant-numeric:tabular-nums}
 .tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}.tag.b{background:var(--upb);color:var(--up)}.tag.s{background:var(--dnb);color:var(--dn)}
 .det .acts{margin-top:10px}.det .acts button{flex:1}
 .nota{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px;color:var(--mu);background:none;border:0;padding:4px 0;min-height:0;text-align:start;justify-content:flex-start;font-weight:400;width:100%}
@@ -159,7 +166,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 .sec{display:flex;align-items:center;gap:8px;margin:0 0 6px}.sec h3{font-size:17px}
 .rl{list-style:none;margin:0;padding:0}.rl li{display:flex;gap:8px;padding:6px 0;font-size:15px;border-top:1px solid var(--ln)}.rl li:first-child{border-top:0}
 .rl .ok{color:var(--up)}.rl .no{color:var(--dn)}
-.bigpl{font-family:"Barlow Semi Condensed";font-size:40px;font-weight:700;line-height:1}
+.bigpl{font-family:"Archivo";font-size:40px;font-weight:700;line-height:1}
 </style>
 <section id="v-tr" hidden>
 <div class="card"><label>Buscar símbolo<input id="q" placeholder="QQQ" autocomplete="off"></label>
@@ -175,19 +182,19 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <style>
 .disp{background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;text-align:end}
 .disp span{display:block;font-size:12px;color:var(--mu)}
-.disp b{display:block;font-family:"Barlow Semi Condensed";font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.disp b{display:block;font-family:"Archivo";font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .disp small{display:block;font-size:13px;color:var(--mu)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}.row2 .step{max-width:200px}.chips{flex-wrap:nowrap}.chips button{flex:1}
 .step{display:flex;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-top:4px}
-.step b{flex:1;text-align:center;font-size:18px;font-family:"Barlow Semi Condensed"}.step button{min-height:36px;width:38px;padding:0;border:0}
+.step b{flex:1;text-align:center;font-size:18px;font-family:"Archivo"}.step button{min-height:36px;width:38px;padding:0;border:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips button{min-height:36px;padding:4px 12px;border-radius:999px;font-size:14px}
 #plist button{flex:none;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b1124}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.pad button{min-height:56px;font-size:24px;font-family:"Barlow Semi Condensed";border-radius:14px;background:var(--c2)}
+.pad button{min-height:56px;font-size:24px;font-family:"Archivo";border-radius:14px;background:var(--c2)}
 .pad .bs{color:var(--wn)}
 .res{background:linear-gradient(150deg,#1d5a47,#141c36 75%);border-color:#2b7a5f}
-.res{padding:12px}.res .big{font-family:"Barlow Semi Condensed";font-size:36px;font-weight:700;line-height:1;color:var(--up);margin-top:2px}
+.res{padding:12px}.res .big{font-family:"Archivo";font-size:36px;font-weight:700;line-height:1;color:var(--up);margin-top:2px}
 .lines{margin:8px 0 0;font-size:13px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}.lines .col div{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid rgba(255,255,255,.08);line-height:1.3}.lines .col div:nth-child(2){border-top:0}.lines .nt{grid-column:1/-1;font-size:12px;color:var(--mu);margin-top:6px;line-height:1.35}
 .lines b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}.lines .tot{font-weight:700}.lines .tot span:first-child{color:var(--tx)}.lines .st{border-top:0!important;padding:0 0 2px!important}.lines .st span{font-size:11px;font-weight:700;color:#bfe9d8}.lines .rr{display:block;font-size:11px;color:var(--mu);font-weight:400;text-align:end}
 </style>
@@ -299,8 +306,48 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 #fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:4;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:var(--ac);border:0;color:#0b1124;box-shadow:0 8px 24px rgba(var(--acg),.35)}#fab svg{width:26px;height:26px;stroke-width:2.6}
 @media(min-width:760px){#fab{right:calc(50% - 340px)}}
 </style>
+<style>
+/* ---- identidad Berand: componentes ---- */
+.top{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:0}
+.brand{display:block}.brand h1{margin:0;font-size:26px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.hsel{margin-top:3px}.hsel select{font-size:12.5px;background-color:var(--acd);border-radius:999px;padding:3px 22px 3px 10px;background-position:calc(100% - 11px) 55%,calc(100% - 7px) 55%}
+.ava{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--ac);background:var(--acd);color:var(--tx);font-family:"Archivo";font-weight:800;font-size:16px}
+.hero{background:radial-gradient(120% 140% at 0% 0%,rgba(var(--acg),.28),transparent 55%),var(--card)!important;padding:16px}
+[data-modo=claro] .hero{background:radial-gradient(120% 140% at 0% 0%,rgba(var(--acg),.16),transparent 55%),#fff!important}
+.hl{display:block;font-size:12.5px;color:var(--mu)}
+.hero .n{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:2px}
+.hrow{align-items:flex-start}.sal{text-align:end}.sal b{display:block;font-family:"Archivo";font-stretch:112%;font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.hsub{display:inline-block;margin-top:8px;font-size:12.5px;color:var(--mu);background:var(--c2);border-radius:999px;padding:3px 10px}
+.hsub:empty{display:none}
+.per{gap:0;margin-top:14px;border-top:1px solid var(--ln);padding-top:10px}
+.per div,[data-modo=claro] .per div{background:none;border:0;border-radius:0;padding:0 10px;border-left:1px solid var(--ln)}.per div:first-child{border-left:0;padding-left:0}
+.per b{font-size:19px;font-stretch:112%}
+.g3{gap:8px}
+.k{display:flex;flex-direction:column;padding:12px 11px 10px;border-radius:16px}
+.k b{order:1;font-size:24px;font-stretch:108%;margin:0 0 2px;padding-inline-end:18px}.k span{order:2;min-height:0;padding-inline-end:0;font-weight:600;color:var(--tx);font-size:12.5px}.k small{order:3}
+.k::after{content:'';position:absolute;left:11px;right:11px;bottom:0;height:2px;border-radius:2px;background:var(--ln)}
+.k:has(b.up)::after{background:var(--up)}.k:has(b.dn)::after{background:var(--dn)}.k:has(b.wn)::after{background:var(--wn)}
+.inf{top:8px;right:6px}
+.tr{border-top:1px solid var(--ln)}
+.tr>button{gap:12px;padding:12px 0}
+.rbar{flex:none;width:4px;align-self:stretch;border-radius:4px;background:var(--ln)}.rbar.w{background:var(--up)}.rbar.l{background:var(--dn)}
+.tp{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;vertical-align:3px}
+.tp.c{background:#173b3b;color:#5eead4}.tp.p{background:#3b1d3b;color:#f0abfc}
+[data-modo=claro] .tp.c{background:#d5f4ec;color:#0d8467}[data-modo=claro] .tp.p{background:#fbe1f4;color:#a8357f}
+.chip{background:none;border:0;padding:0;margin-inline-start:6px;font-size:12.5px}
+.det{border-top:1px dashed var(--ln)}
+nav{padding-top:4px}
+nav button{border-radius:0;padding:8px 2px 6px;position:relative;gap:3px}
+nav button[aria-current=page],[data-modo=claro] nav button[aria-current=page]{background:none;color:var(--ac)}
+nav button[aria-current=page]::before{content:'';position:absolute;top:-4px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
+nav button[aria-current=page] svg{stroke-width:2.2}
+#fab{width:auto;height:50px;padding:0 18px 0 14px;border-radius:16px;gap:6px;font-family:"Archivo";font-stretch:112%;font-weight:800;font-size:16px}
+#fab svg{width:22px;height:22px}
+.cal .d,.cal .wk{border-radius:8px}
+.acc,.acc2{border:0;background:var(--card)}
+</style>
 <nav id="nav" aria-label="Secciones"></nav>
-<button id="fab" aria-label="Anotar operación"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="fab" aria-label="Anotar operación"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Anotar</span></button>
 
 <style>
 #ov{position:fixed;inset:0;z-index:9;background:rgba(5,8,20,.7);display:flex;align-items:flex-end;justify-content:center}
@@ -356,7 +403,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-27c';
+const BUILD='2026-12-27d';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -424,7 +471,7 @@ function ejemplos(){const r=REGLAS,out=[],d=new Date();let n=0;
 let edit=null, view=new Date(), dsel=hoy(), tab='ini', arm=null, modo='entrar', abierto=null;
 
 // ---------- navegación ----------
-const IC={ini:'<path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',tr:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',plan:'<path d="M9 11l2.5 2.5L16 9"/><path d="M12 21s-7.5-3.2-7.5-9.5V5.5L12 3l7.5 2.5v6C19.5 17.8 12 21 12 21z"/>'};
+const IC={ini:'<path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M8 14h2M14 14h2M8 17.5h2"/>',tr:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',plan:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>'};
 const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',calc:'Calculadora',plan:'Plan'},extra={aj:'Ajustes'};
 function go(t){tab=t;for(const k in {...tabs,...extra})$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t]||extra[t];$('fab').hidden=t==='calc'||t==='aj';
  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${k==='calc'?'Calcular':v}</button>`).join('');scrollTo(0,0)}
@@ -555,7 +602,7 @@ const pct=o=>{const c=costo(o);return abierta(o)||!c?null:pl(o)/c*100};
 const dfecha=k=>new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'});
 const prima=v=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3});
 function card(o){const v=pl(o),op=abierto===o.id,pc=pct(o),vc=o.venc?' · '+esc(dfecha(o.venc)):'';
- return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(dfecha(o.fecha))} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}${S.act==='todos'&&S.planes.length>1?' · '+esc(planDe(o.plan)?.nombre||'sin plan'):''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
+ return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="rbar ${abierta(o)?'o':v>0?'w':v<0?'l':'o'}" aria-hidden="true"></span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="tp ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(dfecha(o.fecha))} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}${S.act==='todos'&&S.planes.length>1?' · '+esc(planDe(o.plan)?.nombre||'sin plan'):''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
  ${op?`<div class="det"><div class="io"><div><span>Entrada <i class="tag b">Compra</i></span><b>${esc(prima(o.ent))}</b></div><div><span>Salida <i class="tag s">Venta</i></span><b>${abierta(o)?'—':esc(prima(o.sal))}</b></div></div>
  <div class="acts"><button class="p" data-v="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ver detalles</button><button data-e="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button></div>
  <button class="nota" data-v="${esc(o.id)}" data-n="1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>${o.nota?esc(o.nota.length>90?o.nota.slice(0,90)+'…':o.nota):'Agregar comentario'}</span></button></div>`:''}</div>`}
@@ -565,7 +612,7 @@ function detalle(id,foco){const o=S.ops.find(x=>x.id===id);if(!o)return;dvId=id;
  const dias=o.venc?Math.round((new Date(o.venc+'T12:00')-new Date(o.fecha+'T12:00'))/864e5):null;
  const K=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
  $('dvt').textContent=`${o.sym} ${o.strike} ${o.tipo}`;
- $('dvc').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span style="flex:1"><span class="sym" style="font-family:'Barlow Semi Condensed';font-weight:700;font-size:22px">${esc(o.sym)}</span> <span class="chip">${esc(o.strike)}${o.venc?' · vence '+esc(dfecha(o.venc)):''}</span><br><span class="mu">${esc(fdate(o.fecha))}</span></span><span style="text-align:end"><span class="bigpl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}</span>${pc==null?'':`<br><b class="${cls(v)}">${pc>0?'+':''}${pc.toFixed(1)}%</b>`}</span></div>
+ $('dvc').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span style="flex:1"><span class="sym" style="font-family:'Archivo';font-weight:700;font-size:22px">${esc(o.sym)}</span> <span class="chip">${esc(o.strike)}${o.venc?' · vence '+esc(dfecha(o.venc)):''}</span><br><span class="mu">${esc(fdate(o.fecha))}</span></span><span style="text-align:end"><span class="bigpl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}</span>${pc==null?'':`<br><b class="${cls(v)}">${pc>0?'+':''}${pc.toFixed(1)}%</b>`}</span></div>
  <div class="card"><div class="sec"><h3>Entrada</h3><i class="tag b">Compra</i></div><div class="kv">${K('Total pagado',esc(u2(pag+pagR)),'tot')}${K('Prima por unidad',esc(prima(o.ent)))}${K('Prima por contrato',esc(u2(o.ent*100)))}${K('Contratos',n)}${rc?K('Refuerzo',`${rc} × ${esc(prima(o.rp))} = ${esc(u2(pagR))}`):''}</div></div>
  <div class="card"><div class="sec"><h3>Salida</h3><i class="tag s">Venta</i></div>${abierta(o)?'<p class="mu" style="margin:0">Todavía abierta. Edítala para poner la prima de salida cuando la cierres.</p>':`<div class="kv">${K('Total recibido',esc(u2(rec)),'tot')}${K('Prima por unidad',esc(prima(o.sal)))}${K('Prima por contrato',esc(u2(o.sal*100)))}${K('Contratos',n+rc)}</div>`}</div>
  <div class="card"><div class="sec"><h3>Resultado</h3></div><div class="kv">${abierta(o)?K('Resultado','Abierta'):K('Recibido − pagado',esc(sg(Math.round((rec-pag-pagR)*100)/100)))+K('Comisiones',com?'−'+esc(u2(com)):'—')+K('Resultado neto',`<span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span>`,'tot')}${!abierta(o)&&pc!=null&&pc<0?K('Tu pérdida máxima (−'+(planDe(o.plan)?.mper??S.mper)+'%)',pc< -(planDe(o.plan)?.mper??S.mper)?'<span class="dn">La pasaste</span>':'<span class="up">Dentro</span>'):''}${K('Días al vencimiento al entrar',dias==null?'—':dias===0?'0 (mismo día)':dias)}</div></div>
@@ -679,14 +726,14 @@ const PK='berand-prefs';let P={modo:'noche',confeti:true};try{Object.assign(P,JS
 if(!MODOS[P.modo])P.modo='noche';
 const guardaP=()=>{try{localStorage.setItem(PK,JSON.stringify({modo:P.modo,confeti:P.confeti}))}catch(e){}};
 function aplicaTema(){const r=document.documentElement;['--ac','--acd','--acg'].forEach(v=>r.style.removeProperty(v));
- r.dataset.modo=P.modo;document.querySelector('meta[name=theme-color]').content=P.modo==='claro'?'#f2f4fa':'#0b1124';
+ r.dataset.modo=P.modo;document.querySelector('meta[name=theme-color]').content=P.modo==='claro'?'#f2f4fa':'#0b0e17';
  $('temas').innerHTML=Object.entries(MODOS).map(([k,v])=>`<button type="button" data-t="${k}" aria-pressed="${k===P.modo}"><svg viewBox="0 0 24 24" aria-hidden="true">${v[1]}</svg>${v[0]}</button>`).join('')}
 $('temas').onclick=e=>{const b=e.target.closest('button');if(b){P.modo=b.dataset.t;guardaP();aplicaTema();draw()}};
 aplicaTema();
-function perfil(){$('pmail').value=demo?'ejemplo@berand.app':(user?.email||'');$('pnom').value=demo?'Trader de ejemplo':(user?.user_metadata?.nombre||'');
+function perfil(){const nm=(demo?'Trader':(user?.user_metadata?.nombre||user?.email||'B')).trim();$('avat').textContent=(nm[0]||'B').toUpperCase();$('pmail').value=demo?'ejemplo@berand.app':(user?.email||'');$('pnom').value=demo?'Trader de ejemplo':(user?.user_metadata?.nombre||'');
  const n=$('pnom').value;$('ttl').dataset.n=n}
 $('pgu').onclick=async()=>{const nombre=$('pnom').value.trim().slice(0,40);if(demo){$('pmsg2').textContent='En el modo de ejemplo no se guarda.';return}
- $('pmsg2').textContent='Guardando…';const {data,error}=await sb.auth.updateUser({data:{nombre}});if(error){$('pmsg2').textContent='No se pudo guardar.';return}user=data.user;$('pmsg2').textContent='Guardado ✓'};
+ $('pmsg2').textContent='Guardando…';const {data,error}=await sb.auth.updateUser({data:{nombre}});if(error){$('pmsg2').textContent='No se pudo guardar.';return}user=data.user;$('pmsg2').textContent='Guardado ✓';perfil()};
 $('pwb').onclick=async()=>{const a=$('pw0').value,b=$('pw1').value,c=$('pw2').value,m=$('pwm');
  if(demo){m.textContent='En el modo de ejemplo no hay contraseña.';return}
  if(b.length<8){m.textContent='La nueva contraseña debe tener al menos 8 caracteres.';return}if(b!==c){m.textContent='Las contraseñas nuevas no coinciden.';return}
