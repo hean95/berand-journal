@@ -513,7 +513,7 @@ function calcular(){const pr=(parseInt(C.p,10)||0)/100,n=C.n,costo=pr*100*n,gan=
  $('cLim').innerHTML=limR.toFixed(2)+` <span style="font-size:18px;color:#bfe9d8;font-weight:600">= $${Math.round(limR*100)} por contrato</span>`;
  const L=(a,b,x='',c='')=>`<div class="${c}"><span>${a}</span><b>${b}${x?` <span class="mu" style="font-weight:400">${x}</span>`:''}</b></div>`,T=t=>`<div class="st"><span>${t}</span></div>`;
  const minR=Math.ceil(meta+comR-1e-9),rec=limR*100*n;
- $('cLines').innerHTML=T('Cómo sale el limit')+L(`Pagas${n>1?` (${n} × ${u0(pr*100)})`:''}`,u0(costo))+L(`+ Tu plan (${C.pct}%)`,'+'+(Math.abs(gan-Math.round(gan))<.005?u0(gan):u2(gan)))+L('+ Comisiones','+'+u0(comR),`real ${u2(com)}`)+L('= Mínimo a vender',Math.abs(meta+comR-Math.round(meta+comR))<.005?u0(meta+comR):u2(meta+comR),'','tot')+L(`÷ ${n} contrato${n>1?'s':''} ÷ 100`,`<span class="up">${limR.toFixed(2)}</span>`,'','tot')+
+ $('cLines').innerHTML=T('Cómo sale el limit')+L(`Pagas${n>1?` (${n} × ${u0(pr*100)})`:''}`,u0(costo))+L(`+ Tu plan (${C.pct}%)`,'+'+(Math.abs(gan-Math.round(gan))<.005?u0(gan):u2(gan)))+L('+ Comisiones','+'+u0(comR),`real ${u2(com)}`)+
   T(`Si vendes en ${limR.toFixed(2)}`)+L('Recibes',u2(rec))+L('− Pagaste','−'+u2(costo))+L('− Comisiones reales','−'+u2(com))+L('= Te queda limpio',`<span class="up">+${u2(netR)}</span>`,'','tot')+
   `<div><span class="mu">Tu plan era ${u2(gan)}. ${netR-gan>=0.005?`Ganas ${u2(netR-gan)} de más porque se redondea hacia arriba.`:'Justo tu plan.'}</span></div>`+
   (limX!==limR?`<div><span class="mu">Con las comisiones reales exactas el limit podría ser ${limX.toFixed(2)} (limpio +${u2(netX)}).</span></div>`:'')}
