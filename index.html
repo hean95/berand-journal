@@ -97,7 +97,8 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 #pop b{display:block;font-size:15px;margin-bottom:2px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .k{margin-top:0;padding:10px 11px;border-radius:14px}.k span{display:block;padding-inline-end:20px;font-size:12px;color:var(--mu);line-height:1.2;min-height:2.4em}.k b{display:block;font-size:22px;font-weight:700;margin-top:2px;line-height:1.15}.k small{display:block;font-size:11px;color:var(--mu);line-height:1.25}
-#eq{display:block;width:100%;height:150px}
+#eq{display:block;width:100%;height:240px;touch-action:pan-y;cursor:crosshair}.eqw{position:relative}
+.eqt{position:absolute;top:0;pointer-events:none;background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.35;box-shadow:0 8px 20px rgba(0,0,0,.3);white-space:nowrap;z-index:2}.eqt b{font-family:"Barlow Semi Condensed";font-size:18px;display:block}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 .cmp div{background:var(--c2);border-radius:12px;padding:10px}.cmp b{display:block;font-family:"Barlow Semi Condensed";font-size:22px}.cmp .mu{font-size:13px}
 </style>
@@ -106,9 +107,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <div class="hsub" id="hsub"></div>
 <div class="per" id="hper"></div></div>
 <div class="g3" id="kpis"></div>
-<div class="card"><h2>Curva de resultado</h2><p class="mu" style="margin:-8px 0 8px">Ganancia acumulada de tus trades cerrados</p><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg></div>
-<div class="card"><h2>¿Te paga cumplir tu plan?</h2><div id="disc"></div></div>
-<div class="card"><h2>Refuerzos</h2><div id="refz"></div></div>
+<div class="card eqc"><h2>Curva de resultado</h2><p class="mu" style="margin:-8px 0 8px">Toca o desliza sobre la línea para ver cada trade</p><div class="eqw"><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg><div id="eqt" class="eqt" hidden></div></div></div>
 </section>
 
 <style>
@@ -402,7 +401,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-27f';
+const BUILD='2026-12-27g';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -423,7 +422,7 @@ const s=v=>v==null?'':String(v);
 const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)};
 
 // ---------- datos: Supabase o modo ejemplo ----------
-const deFila=r=>({id:r.id,plan:r.plan_id||null,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
+const deFila=r=>({id:r.id,creado:r.created_at||'',plan:r.plan_id||null,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
 const aFila=o=>({plan_id:o.plan||null,fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
 const dePlan=r=>({id:r.id,nombre:r.nombre,cta:+r.cuenta||0,max:+r.max_riesgo||10,mref:r.max_refuerzo==null?10:+r.max_refuerzo,mper:+r.max_perdida||25});
 const aPlan=p=>({nombre:String(p.nombre).slice(0,40)||'Plan',cuenta:p.cta,max_riesgo:p.max,max_refuerzo:p.mref,max_perdida:p.mper});
@@ -530,7 +529,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).v
 
 // ---------- cálculos ----------
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const cerradas=()=>V().filter(o=>!abierta(o)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+const cerradas=()=>V().filter(o=>!abierta(o)).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.creado||'').localeCompare(String(b.creado||'')));
 function metr(l){const v=l.map(pl),g=v.filter(x=>x>0),p=v.filter(x=>x<0),gw=sum(g),gl=-sum(p);
  let a=0,pk=0,dd=0;for(const x of v){a+=x;pk=Math.max(pk,a);dd=Math.min(dd,a-pk)}
  return{n:l.length,tot:sum(v),wr:l.length?g.length/l.length*100:null,pf:gl?gw/gl:(gw?Infinity:null),rr:g.length&&p.length?(gw/g.length)/(gl/p.length):null,dd}}
@@ -552,24 +551,34 @@ function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.
  const dp=c.length?Math.round(c.filter(full).length/c.length*100):null;
  $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn','Todo lo que ganaste dividido entre todo lo que perdiste. Más de 1 significa que ganas más de lo que pierdes.')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media','','Tu ganancia promedio dividida entre tu pérdida promedio. Un 0.5 quiere decir que cuando pierdes, pierdes el doble de lo que ganas cuando ganas.')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'','Lo más que bajó tu resultado acumulado desde su punto más alto. Mide cuánto puede doler una mala racha.')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',V().filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
  curva(c);
- const si=c.filter(full),no=c.filter(o=>!full(o)),ms=metr(si),mn=metr(no);
- $('disc').innerHTML=c.length?`<div class="cmp"><div><span class="mu">Cumpliendo todas tus reglas</span>${grupo(si)}</div><div><span class="mu">Saltándote alguna</span>${grupo(no)}</div></div><p class="mu" style="margin-bottom:0">${ms.n&&mn.n?(ms.tot>mn.tot?`Seguir tu plan te ha dado ${usd(ms.tot-mn.tot)} más.`:'Por ahora saltarte reglas no te ha costado, pero con pocos trades no se puede concluir.'):'Anota más trades para comparar.'}</p>`:'<p class="mu">Cierra algunos trades para ver la comparación.</p>';
- const r=c.filter(o=>+o.rc>0),x=sum(r.map(o=>(o.rp-o.ent)*o.cant*100-(+o.com||0))),y=sum(r.map(pl));
- $('refz').innerHTML=r.length?`<div class="cmp"><div><span class="mu">Si cerrabas al reforzar</span><b class="${cls(x)}">${sg(x)}</b></div><div><span class="mu">Lo que pasó al reforzar</span><b class="${cls(y)}">${sg(y)}</b></div></div><p class="mu" style="margin-bottom:0">${nt(r.length)} reforzado${r.length===1?'':'s'}. Reforzar aumenta lo que puedes perder.</p>`:'<p class="mu" style="margin:0">No tienes trades reforzados cerrados.</p>'}
+}
 const eq=$('eq');let eqData=[];
-function curva(c){let a=0;eqData=c.map(o=>({f:o.fecha,v:a+=pl(o)}));draw()}
-function draw(){const W=eq.clientWidth||320,H=170,p=[0,...eqData.map(d=>d.v)];
- if(eqData.length<1){eq.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#8f9abf" text-anchor="middle" font-size="14">Sin trades cerrados todavía</text>`;return}
- const mn=Math.min(0,...p),mx=Math.max(0,...p),L=8,R=W-52,T=10,B=H-24,X=i=>L+i/(p.length-1||1)*(R-L),Y=v=>mx===mn?(T+B)/2:B-(v-mn)/(mx-mn)*(B-T);
- const pts=p.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' '),last=p[p.length-1],col=last>=0?'#3ddc97':'#ff6b7a';
+let eqG=null;
+function curva(c){let a=0;eqData=c.map(o=>({f:o.fecha,v:a+=pl(o),o}));$('eqt').hidden=true;draw()}
+function draw(){const W=eq.clientWidth||320,H=240,p=[0,...eqData.map(d=>d.v)];
+ if(eqData.length<1){eqG=null;eq.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#8f9abf" text-anchor="middle" font-size="14">Sin trades cerrados todavía</text>`;return}
+ const mn=Math.min(0,...p),mx=Math.max(0,...p),L=8,R=W-52,T=12,B=H-24,X=i=>L+i/(p.length-1||1)*(R-L),Y=v=>mx===mn?(T+B)/2:B-(v-mn)/(mx-mn)*(B-T);
+ eqG={X,Y,p,T,B};
+ const pts=p.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' '),last=p[p.length-1],col=last>=0?'#34d399':'#fb7185';
  const lab=[mx,0,mn].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<text x="${W-4}" y="${Y(v)+4}" fill="#8f9abf" font-size="12" text-anchor="end">${esc(usd(Math.round(v),0))}</text>`).join('');
  const d1=eqData[0].f,d2=eqData[eqData.length-1].f,fd=k=>esc(new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'}));
  eq.setAttribute('viewBox',`0 0 ${W} ${H}`);
  eq.innerHTML=`<defs><linearGradient id="gq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
- <line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#28335e" stroke-dasharray="4 4"/>
+ <line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#3a4260" stroke-dasharray="4 4"/>
  <polygon points="${X(0)},${Y(0)} ${pts} ${X(p.length-1)},${Y(0)}" fill="url(#gq)"/>
  <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>${lab}
- <text x="${L}" y="${H-4}" fill="#8f9abf" font-size="12">${fd(d1)}</text><text x="${R}" y="${H-4}" fill="#8f9abf" font-size="12" text-anchor="end">${fd(d2)}</text>`}
+ <text x="${L}" y="${H-4}" fill="#8f9abf" font-size="12">${fd(d1)}</text><text x="${R}" y="${H-4}" fill="#8f9abf" font-size="12" text-anchor="end">${fd(d2)}</text>
+ <g id="eqm" visibility="hidden"><line id="eqv" y1="${T}" y2="${B}" stroke="#8b93ad" stroke-dasharray="3 3"/><circle id="eqd" r="5.5" fill="${col}" stroke="#0b0e17" stroke-width="2"/></g>`}
+function marcar(cx){if(!eqG)return;const r=eq.getBoundingClientRect(),x=(cx-r.left)*(eq.viewBox.baseVal.width/r.width),{X,Y,p}=eqG;
+ let i=1,best=1e9;for(let k=1;k<p.length;k++){const d=Math.abs(X(k)-x);if(d<best){best=d;i=k}}
+ const d=eqData[i-1],o=d.o,v=pl(o),px=X(i),py=Y(p[i]);
+ const m=eq.querySelector('#eqm');m.setAttribute('visibility','visible');eq.querySelector('#eqv').setAttribute('x1',px);eq.querySelector('#eqv').setAttribute('x2',px);
+ const c=eq.querySelector('#eqd');c.setAttribute('cx',px);c.setAttribute('cy',py);
+ const t=$('eqt'),hora=o.creado?new Date(o.creado).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'';
+ t.innerHTML=`<span class="mu">Acumulado</span><b class="${cls(d.v)}">${esc(sg(Math.round(d.v*100)/100))}</b><span>${esc(o.sym)} ${esc(o.strike)} ${esc(o.tipo)} · <span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span></span><br><span class="mu">${esc(new Date(o.fecha+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}))}${hora?' · '+esc(hora):''}</span>`;
+ t.hidden=false;const sx=r.width/eq.viewBox.baseVal.width,left=px*sx,w=t.offsetWidth;t.style.left=Math.max(0,Math.min(r.width-w,left-w/2))+'px';t.style.top=(py*sx>90?0:(eqG.B*sx-t.offsetHeight))+'px'}
+eq.addEventListener('pointerdown',e=>marcar(e.clientX));eq.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)marcar(e.clientX)});
+eq.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){$('eqt').hidden=true;eq.querySelector('#eqm')?.setAttribute('visibility','hidden')}});
 const ro=new ResizeObserver(draw);ro.observe(eq);
 
 const nt=n=>`${n} trade${n===1?'':'s'}`;
