@@ -559,8 +559,8 @@ const limDe=(t,n)=>Math.ceil(t/(100*n)*100-1e-9)/100;
 function calcular(){const pr=(parseInt(C.p,10)||0)/100,n=C.n,costo=pr*100*n,gan=costo*C.pct/100,meta=costo+gan,com=(C.com+C.pos)*n,comR=Math.ceil(com-1e-9);
  $('cDisp').textContent='$'+(parseInt(C.p,10)||0);$('cDispS').textContent=pr?`En el broker se ve como ${pr.toFixed(2)}${n>1?` · ${n} contratos = ${u0(costo)}`:''}`:'Escribe 50 para un contrato de 0.50';$('cCant').textContent=n;
  $('cPct').innerHTML=[...new Set(PCTS.concat(C.pct))].sort((a,b)=>a-b).map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===C.pct}">${v}%</button>`).join('');
- if(!pr){$('cLim').textContent='—';$('cLines').innerHTML='<div><span>Escribe el precio del contrato con el teclado de abajo.</span></div>';return}
- const limR=limDe(meta+comR,n),limX=limDe(meta+com,n),netR=limR*100*n-costo-com,netX=limX*100*n-costo-com;
+ if(!pr){C.lim=null;$('cLim').textContent='—';$('cLines').innerHTML='<div><span>Escribe el precio del contrato con el teclado de abajo.</span></div>';return}
+ const limR=C.lim=limDe(meta+comR,n),limX=limDe(meta+com,n),netR=limR*100*n-costo-com,netX=limX*100*n-costo-com;
  $('cLim').innerHTML=limR.toFixed(2)+` <span style="font-size:18px;color:#bfe9d8;font-weight:600">= $${Math.round(limR*100)} por contrato</span>`;
  const L=(a,b,x='',c='')=>`<div class="${c}"><span>${a}</span><b>${b}${x?` <span class="mu" style="font-weight:400">${x}</span>`:''}</b></div>`,T=t=>`<div class="st"><span>${t}</span></div>`;
  const minR=Math.ceil(meta+comR-1e-9),rec=limR*100*n;
@@ -578,7 +578,7 @@ $('cOtro').oninput=()=>{const v=+$('cOtro').value;if(v>0&&v<=1000){C.pct=v;guard
 $('cCom').oninput=()=>{C.com=Math.max(0,+$('cCom').value||0);guardaC();calcular()};
 $('cPos').oninput=()=>{C.pos=Math.max(0,+$('cPos').value||0);guardaC();calcular()};
 $('cLimpia').onclick=()=>{C.p='';C.n=1;calcular()};
-$('cAnota').onclick=()=>{abrir();if(C.p){$('ent').value=(parseInt(C.p,10)/100).toFixed(2);$('cant').value=C.n;riesgo()}};
+$('cAnota').onclick=()=>{abrir();if(C.p){$('ent').value=(parseInt(C.p,10)/100).toFixed(2);if(C.lim)$('sal').value=C.lim.toFixed(2);$('cant').value=C.n;riesgo()}};
 $('cCom').value=C.com;$('cPos').value=C.pos;calcular();
 
 
