@@ -204,12 +204,31 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 </div>
 </section>
 <section id="v-plan" hidden>
-<div class="g" id="pk" style="margin-top:10px"></div>
-<div class="card"><h2>Qué regla te saltas más</h2><div id="rules"></div></div>
-<div class="card"><h2>Tu plan</h2>
-<div class="g"><label>Tamaño de cuenta $<input type="number" inputmode="decimal" min="0" id="cta"></label><label>Máximo por entrada %<input type="number" inputmode="decimal" min="1" max="100" id="max"></label></div>
-<label style="margin-top:10px">Tus reglas antes de entrar (una por línea)<textarea id="reglas" rows="5"></textarea></label>
-<p style="margin-bottom:0"><button class="p" id="gplan">Guardar plan</button> <span id="pmsg" class="mu" aria-live="polite"></span></p></div>
+<style>
+.pf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pf small{display:block;margin-top:4px;font-size:12px;color:var(--ac);font-weight:600;min-height:1.2em}
+.psum{margin-top:12px;background:var(--c2);border-left:3px solid var(--ac);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.psum b{color:var(--tx)}
+.acc2{margin-top:10px;background:var(--card);border:1px solid var(--ln);border-radius:16px}
+.acc2 summary{list-style:none;padding:13px 14px;cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.acc2 summary::-webkit-details-marker{display:none}.acc2 summary span{color:var(--mu);font-weight:400;font-size:14px}
+.acc2>div{padding:0 14px 14px}
+</style>
+<div class="card" style="margin-top:10px"><h2>Tu plan</h2>
+<div class="pf">
+<label>Tamaño de cuenta $<input type="number" inputmode="decimal" min="0" id="cta" placeholder="1000"><small id="h_cta"></small></label>
+<label>Máximo por entrada %<input type="number" inputmode="decimal" min="1" max="100" id="max"><small id="h_max"></small></label>
+<label>Máximo para refuerzo %<input type="number" inputmode="decimal" min="0" max="100" id="mref"><small id="h_mref"></small></label>
+<label>Salida en pérdida máxima %<input type="number" inputmode="decimal" min="1" max="100" id="mper"><small id="h_mper"></small></label>
+</div>
+<div class="psum" id="psum"></div>
+<button class="p" id="gplan" style="width:100%;margin-top:12px">Guardar plan</button><p id="pmsg" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div>
+<details class="acc2"><summary>Tus reglas antes de entrar <span id="nreg"></span></summary><div>
+<label>Una por línea. Salen como checklist al anotar.<textarea id="reglas" rows="5"></textarea></label>
+<button id="greg" style="margin-top:10px">Guardar reglas</button> <span id="rmsg" class="mu" aria-live="polite"></span></div></details>
+<details class="acc2"><summary>Tu disciplina <span id="ndisc"></span></summary><div>
+<div class="g" id="pk"></div>
+<h3 style="margin-top:14px">Qué regla te saltas más</h3><div id="rules"></div></div></details>
 </section>
 <section id="v-aj" hidden>
 <style>
@@ -319,7 +338,7 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
-let S={ops:[],cta:0,max:10,reglas:[...REGLAS]}, user=null, sb=null, demo=false;
+let S={ops:[],cta:0,max:10,mref:10,mper:25,reglas:[...REGLAS]}, user=null, sb=null, demo=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const usd=(n,d=2)=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d});
 const sg=n=>(n>0?'+':'')+usd(n);
@@ -340,16 +359,16 @@ const deFila=r=>({id:r.id,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.str
 const aFila=o=>({fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
 const api={
  async cargar(){if(demo)return;
-  const [a,o]=await Promise.all([sb.from('ajustes').select('cuenta,max_riesgo,reglas').maybeSingle(),sb.from('operaciones').select('*').order('fecha',{ascending:false})]);
+  const [a,o]=await Promise.all([sb.from('ajustes').select('cuenta,max_riesgo,max_refuerzo,max_perdida,reglas').maybeSingle(),sb.from('operaciones').select('*').order('fecha',{ascending:false})]);
   if(a.error||o.error)throw a.error||o.error;
-  if(a.data){S.cta=+a.data.cuenta||0;S.max=+a.data.max_riesgo||10;S.reglas=a.data.reglas}
+  if(a.data){S.cta=+a.data.cuenta||0;S.max=+a.data.max_riesgo||10;S.mref=a.data.max_refuerzo==null?10:+a.data.max_refuerzo;S.mper=+a.data.max_perdida||25;S.reglas=a.data.reglas}
   else{const r=await sb.from('ajustes').insert({}).select('cuenta,max_riesgo,reglas').single();if(r.error)throw r.error;S.reglas=r.data.reglas}
   S.ops=o.data.map(deFila)},
  async guardar(o,id){if(demo)return{...o,id:id||'x'+Math.random().toString(36).slice(2)};
   const q=id?sb.from('operaciones').update(aFila(o)).eq('id',id):sb.from('operaciones').insert(aFila(o));
   const {data,error}=await q.select().single();if(error)throw error;return deFila(data)},
  async borrar(id){if(demo)return;const {error}=await sb.from('operaciones').delete().eq('id',id);if(error)throw error},
- async plan(n){if(demo)return;const {error}=await sb.from('ajustes').update({cuenta:n.cta,max_riesgo:n.max,reglas:n.reglas}).eq('user_id',user.id);if(error)throw error},
+ async plan(n){if(demo)return;const {error}=await sb.from('ajustes').update({cuenta:n.cta,max_riesgo:n.max,max_refuerzo:n.mref,max_perdida:n.mper,reglas:n.reglas}).eq('user_id',user.id);if(error)throw error},
  async importar(l){if(demo)return l.map((o,i)=>({...o,id:'i'+Date.now()+i}));const {data,error}=await sb.from('operaciones').insert(l.map(aFila)).select();if(error)throw error;return data.map(deFila)},
  async borrarTodo(){if(demo)return;const {error}=await sb.from('operaciones').delete().eq('user_id',user.id);if(error)throw error}
 };
@@ -384,7 +403,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();if(!sb){$('lmsg').textContent='No 
  finally{$('lbtn').disabled=false}};
 $('salir').onclick=()=>{if(demo){demo=false;$('demo').hidden=true;pantalla('login');return}sb.auth.signOut()};
 $('verdemo').onclick=()=>modoEjemplo();
-function modoEjemplo(){demo=true;S={ops:ejemplos(),cta:2000,max:10,reglas:[...REGLAS]};$('demo').hidden=false;$('quien').textContent='Modo de ejemplo.';$('salir').textContent='Salir del ejemplo';arrancar()}
+function modoEjemplo(){demo=true;S={ops:ejemplos(),cta:2000,max:10,mref:10,mper:25,reglas:[...REGLAS]};$('demo').hidden=false;$('quien').textContent='Modo de ejemplo.';$('salir').textContent='Salir del ejemplo';arrancar()}
 function arrancar(){plan();perfil();render();go(tab==='aj'?'ini':tab);pantalla('app')}
 async function entrar(u){user=u;demo=false;$('demo').hidden=true;$('salir').textContent='Cerrar sesión';pantalla('carga');$('carga').textContent='Cargando tus operaciones…';
  try{await api.cargar();$('quien').textContent='Conectado como '+u.email;arrancar()}
@@ -398,9 +417,12 @@ function checks(sel=[]){$('checks').innerHTML=S.reglas.map((r,i)=>`<label class=
 function riesgo(){const n=S.reglas.filter((r,i)=>$('r'+i)?.checked).length,t=S.reglas.length;$('ntxt').textContent=t?`${n} de ${t}`:'sin reglas';$('nbar').style.width=(t?n/t*100:0)+'%';
  const c=(+$('cant').value||0)*(+$('ent').value||0)*100,tot=c+(+$('rc').value||0)*(+$('rp').value||0)*100,el=$('riesgo');
  if(!c){el.textContent='';return}
- let x=`Arriesgas ${usd(tot)} en prima`,w=false;
- if(S.cta>0){const p=tot/S.cta*100;w=p>S.max;x+=` · ${p.toFixed(1)}% de tu cuenta`+(w?` · supera tu máximo de ${S.max}%`:'')}
+ const ref=tot-c,ent=+$('ent').value||0,stop=Math.ceil(ent*(1-S.mper/100)*100-1e-9)/100;
+ let x=`Entrada ${usd(c)}`,w=false;
+ if(S.cta>0){const p=c/S.cta*100;if(p>S.max){w=true;x+=` · ${p.toFixed(1)}% de tu cuenta, supera tu máximo de ${S.max}%`}else x+=` · ${p.toFixed(1)}% de tu cuenta`;
+  if(ref>0){const q=ref/S.cta*100;x+=` · refuerzo ${usd(ref)} (${q.toFixed(1)}%)`;if(q>S.mref){w=true;x+=`, supera tu máximo de ${S.mref}%`}}}
  else x+=' · pon tu cuenta en Plan para ver el %';
+ if(ent>0)x+=` · si va en contra, sal en ${stop.toFixed(2)} (−${S.mper}%)`;
  el.textContent=x;el.className=w?'wn':'mu'}
 $('f').addEventListener('input',riesgo);
 function abrir(o){edit=o?.id||null;$('f').reset();setTipo('CALL');$('fecha').value=hoy();$('msg').textContent='';
@@ -504,7 +526,7 @@ function detalle(id,foco){const o=S.ops.find(x=>x.id===id);if(!o)return;dvId=id;
  $('dvc').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span style="flex:1"><span class="sym" style="font-family:'Barlow Semi Condensed';font-weight:700;font-size:22px">${esc(o.sym)}</span> <span class="chip">${esc(o.strike)}${o.venc?' · vence '+esc(dfecha(o.venc)):''}</span><br><span class="mu">${esc(fdate(o.fecha))}</span></span><span style="text-align:end"><span class="bigpl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}</span>${pc==null?'':`<br><b class="${cls(v)}">${pc>0?'+':''}${pc.toFixed(1)}%</b>`}</span></div>
  <div class="card"><div class="sec"><h3>Entrada</h3><i class="tag b">Compra</i></div><div class="kv">${K('Total pagado',esc(u2(pag+pagR)),'tot')}${K('Prima por unidad',esc(prima(o.ent)))}${K('Prima por contrato',esc(u2(o.ent*100)))}${K('Contratos',n)}${rc?K('Refuerzo',`${rc} × ${esc(prima(o.rp))} = ${esc(u2(pagR))}`):''}</div></div>
  <div class="card"><div class="sec"><h3>Salida</h3><i class="tag s">Venta</i></div>${abierta(o)?'<p class="mu" style="margin:0">Todavía abierta. Edítala para poner la prima de salida cuando la cierres.</p>':`<div class="kv">${K('Total recibido',esc(u2(rec)),'tot')}${K('Prima por unidad',esc(prima(o.sal)))}${K('Prima por contrato',esc(u2(o.sal*100)))}${K('Contratos',n+rc)}</div>`}</div>
- <div class="card"><div class="sec"><h3>Resultado</h3></div><div class="kv">${abierta(o)?K('Resultado','Abierta'):K('Recibido − pagado',esc(sg(Math.round((rec-pag-pagR)*100)/100)))+K('Comisiones',com?'−'+esc(u2(com)):'—')+K('Resultado neto',`<span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span>`,'tot')}${K('Días al vencimiento al entrar',dias==null?'—':dias===0?'0 (mismo día)':dias)}</div></div>
+ <div class="card"><div class="sec"><h3>Resultado</h3></div><div class="kv">${abierta(o)?K('Resultado','Abierta'):K('Recibido − pagado',esc(sg(Math.round((rec-pag-pagR)*100)/100)))+K('Comisiones',com?'−'+esc(u2(com)):'—')+K('Resultado neto',`<span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span>`,'tot')}${!abierta(o)&&pc!=null&&pc<0?K('Tu pérdida máxima (−'+S.mper+'%)',pc< -S.mper?'<span class="dn">La pasaste</span>':'<span class="up">Dentro</span>'):''}${K('Días al vencimiento al entrar',dias==null?'—':dias===0?'0 (mismo día)':dias)}</div></div>
  <div class="card"><div class="sec"><h3>Tu checklist</h3><span class="mu">${o.ok.length} de ${o.reglas.length}</span></div>${o.reglas.length?`<ul class="rl">${o.reglas.map(r=>o.ok.includes(r)?`<li><span class="ok">✓</span>${esc(r)}</li>`:`<li><span class="no">✕</span>${esc(r)}</li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Sin reglas en esta operación.</p>'}</div>
  <div class="card"><div class="sec"><h3>Comentario privado</h3></div><textarea id="dvn" rows="4" maxlength="2000" placeholder="¿Por qué entraste y qué aprendiste de esta operación?">${esc(o.nota)}</textarea><button class="p" id="dvg" style="width:100%;margin-top:10px">Guardar comentario</button><p id="dvm" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div>
  <div class="acts" style="margin-top:12px"><button data-e="${esc(o.id)}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar operación</button><button data-d="${esc(o.id)}" class="dg${arm===o.id?' arm':''}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>${arm===o.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div>`;
@@ -532,15 +554,24 @@ function planStats(){const all=[...S.ops].sort((a,b)=>a.fecha.localeCompare(b.fe
  let racha=0;for(let i=all.length-1;i>=0&&full(all[i]);i--)racha++;
  const box=window.boxI||((t,v,sub,c='')=>`<div class="card k"><span>${t}</span><b class="${c}">${v}</b><small>${sub}</small></div>`);
  const dm=mes.length?Math.round(mes.filter(full).length/mes.length*100):null;
+ $('ndisc').textContent=dm==null?'':`${dm}% este mes`;
  $('pk').innerHTML=box('Racha actual',racha,racha===1?'trade seguido cumpliendo':'trades seguidos cumpliendo',racha?'up':'','Cuántos trades seguidos, contando desde el último, hiciste cumpliendo todas tus reglas.')+box('Disciplina del mes',dm==null?'—':dm+'%',`${mes.filter(full).length} de ${mes.length} trades`,dm==null?'':dm>=70?'up':'wn','Porcentaje de los trades de este mes en los que cumpliste todo tu checklist.');
  const rs=S.reglas.map(r=>{const l=all.filter(o=>o.reglas.includes(r)),c=l.filter(o=>o.ok.includes(r)).length;return{r,n:l.length,p:l.length?c/l.length*100:null}}).sort((a,b)=>(a.p??101)-(b.p??101));
  $('rules').innerHTML=rs.length?rs.map(x=>`<div class="rule"><div><span>${esc(x.r)}</span><b class="${x.p==null?'':x.p>=80?'up':x.p>=50?'wn':'dn'}">${x.p==null?'—':Math.round(x.p)+'%'}</b></div><div class="bar"><i style="width:${x.p??0}%"></i></div></div>`).join('')+'<p class="mu" style="margin:12px 0 0">Porcentaje de trades en que cumpliste cada regla. La de arriba es la que más te saltas.</p>':'<p class="mu">Escribe tus reglas abajo.</p>'}
 
 // ---------- plan y respaldo ----------
-function plan(){$('cta').value=S.cta||'';$('max').value=S.max;$('reglas').value=S.reglas.join('\n')}
-$('gplan').onclick=async()=>{const n={cta:Math.max(0,+$('cta').value||0),max:Math.min(100,Math.max(1,+$('max').value||10)),reglas:[...new Set($('reglas').value.split('\n').map(s=>s.trim()).filter(Boolean))]};
+function planVals(){return{cta:Math.max(0,+$('cta').value||0),max:Math.min(100,Math.max(1,+$('max').value||10)),mref:Math.min(100,Math.max(0,+$('mref').value||0)),mper:Math.min(100,Math.max(1,+$('mper').value||25))}}
+function planHint(){const v=planVals(),e=v.cta*v.max/100,r=v.cta*v.mref/100,pe=e*v.mper/100;
+ $('h_cta').textContent=v.cta?'':'Pon tu cuenta para ver los montos';
+ $('h_max').textContent=v.cta?`= ${usd(e,0)} por entrada`:'';$('h_mref').textContent=v.cta?`= ${usd(r,0)} para reforzar`:'';$('h_mper').textContent=`sales al −${v.mper}%`;
+ $('psum').innerHTML=v.cta?`Entras con hasta <b>${esc(usd(e,0))}</b>${v.mref?` y refuerzas con hasta <b>${esc(usd(r,0))}</b> más`:''}. Si va en contra, sales al <b>−${v.mper}%</b>: en una entrada completa pierdes como mucho <b>${esc(usd(pe,0))}</b> (${(pe/v.cta*100).toFixed(1)}% de tu cuenta).`:'Escribe el tamaño de tu cuenta y te digo cuánto puedes poner en cada entrada, cuánto en un refuerzo y cuánto perderías como máximo.'}
+function plan(){$('cta').value=S.cta||'';$('max').value=S.max;$('mref').value=S.mref;$('mper').value=S.mper;$('reglas').value=S.reglas.join('\n');$('nreg').textContent=S.reglas.length+' reglas';planHint()}
+['cta','max','mref','mper'].forEach(i=>$(i).addEventListener('input',planHint));
+$('gplan').onclick=async()=>{const n={...planVals(),reglas:S.reglas};
  $('pmsg').textContent='Guardando…';try{await api.plan(n);Object.assign(S,n);plan();render();$('pmsg').textContent='Plan guardado ✓'}catch(e){$('pmsg').textContent='No se pudo guardar'}};
-$('exp').onclick=async()=>{$('bk').value=JSON.stringify({ops:S.ops.map(({id,...o})=>o),cta:S.cta,max:S.max,reglas:S.reglas});try{await navigator.clipboard.writeText($('bk').value);$('bmsg').textContent='Copiado ✓'}catch(e){$('bk').select();$('bmsg').textContent='Selecciona el texto y cópialo.'}};
+$('greg').onclick=async()=>{const n={cta:S.cta,max:S.max,mref:S.mref,mper:S.mper,reglas:[...new Set($('reglas').value.split('\n').map(s=>s.trim()).filter(Boolean))]};
+ $('rmsg').textContent='Guardando…';try{await api.plan(n);Object.assign(S,n);plan();render();$('rmsg').textContent='Reglas guardadas ✓'}catch(e){$('rmsg').textContent='No se pudo guardar'}};
+$('exp').onclick=async()=>{$('bk').value=JSON.stringify({ops:S.ops.map(({id,...o})=>o),cta:S.cta,max:S.max,mref:S.mref,mper:S.mper,reglas:S.reglas});try{await navigator.clipboard.writeText($('bk').value);$('bmsg').textContent='Copiado ✓'}catch(e){$('bk').select();$('bmsg').textContent='Selecciona el texto y cópialo.'}};
 $('imp').onclick=async()=>{let d;try{d=JSON.parse($('bk').value);if(!Array.isArray(d.ops)||!d.ops.every(o=>o&&/^\d{4}-\d\d-\d\d$/.test(o.fecha)&&o.sym&&Array.isArray(o.ok)&&Array.isArray(o.reglas)))throw 0}catch(e){$('bmsg').textContent='Ese texto no es un respaldo válido.';return}
  const l=d.ops.filter(o=>!o.demo);if(!l.length){$('bmsg').textContent='Ese respaldo no tiene operaciones (los ejemplos no se importan).';return}
  $('bmsg').textContent='Importando…';try{const g=await api.importar(l);S.ops=S.ops.concat(g);render();$('bk').value='';$('bmsg').textContent=`Importadas ${g.length} operaciones ✓`}catch(e){$('bmsg').textContent='No se pudo importar. Revisa que los datos estén completos.'}};
@@ -567,7 +598,7 @@ function calcular(){const pr=(parseInt(C.p,10)||0)/100,n=C.n,costo=pr*100*n,gan=
  const gs=Math.abs(gan-Math.round(gan))<.005?u0(gan):u2(gan);
  $('cLines').innerHTML=`<div class="col">${T('Cómo sale')}${L(`Pagas${n>1?` ${n}×${u0(pr*100)}`:''}`,u0(costo))}${L(`Plan ${C.pct}%`,'+'+gs)}${L('Comisiones',`+${u0(comR)}<span class="rr">real ${u2(com)}</span>`)}</div>`+
   `<div class="col">${T(`Si vendes en ${limR.toFixed(2)}`)}${L('Recibes',u2(rec))}${L('Pagaste','−'+u2(costo))}${L('Comisiones','−'+u2(com))}${L('Limpio',`<span class="up">+${u2(netR)}</span>`,'','tot')}</div>`+
-  `<div class="nt">Tu plan era ${u2(gan)}${netR-gan>=0.005?`; ganas ${u2(netR-gan)} de más por el redondeo`:''}.${limX!==limR?` Con comisiones exactas bastaría ${limX.toFixed(2)} (limpio +${u2(netX)}).`:''}</div>`}
+  `<div class="nt">Tu plan era ${u2(gan)}${netR-gan>=0.005?`; ganas ${u2(netR-gan)} de más por el redondeo`:''}.${limX!==limR?` Con comisiones exactas bastaría ${limX.toFixed(2)} (limpio +${u2(netX)}).`:''} Si va en contra, sal en <b style="color:var(--dn)">${(Math.ceil(pr*(1-S.mper/100)*100-1e-9)/100).toFixed(2)}</b> (−${S.mper}%).</div>`}
 $('cPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=C.p;
  if(b.dataset.k==='bs')v=v.slice(0,-1);else if(b.dataset.k==='c')v='';
  else{const k=b.textContent;if(v.length>=5||(v===''&&k==='0'))return;v+=k}
