@@ -131,6 +131,53 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 .rule{margin-top:12px}.rule div{display:flex;justify-content:space-between;gap:8px;font-size:15px}
 .bar{height:8px;border-radius:8px;background:var(--c2);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--ac)}
 </style>
+
+<style>
+.disp{background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;text-align:end}
+.disp span{display:block;font-size:12px;color:var(--mu)}
+.disp b{display:block;font-family:"Barlow Semi Condensed";font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.disp small{display:block;font-size:13px;color:var(--mu)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}.row2 .step{max-width:200px}.chips{flex-wrap:nowrap}.chips button{flex:1}
+.step{display:flex;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-top:4px}
+.step b{flex:1;text-align:center;font-size:18px;font-family:"Barlow Semi Condensed"}.step button{min-height:36px;width:38px;padding:0;border:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips button{min-height:36px;padding:4px 12px;border-radius:999px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b1124}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pad button{min-height:56px;font-size:24px;font-family:"Barlow Semi Condensed";border-radius:14px;background:var(--c2)}
+.pad .bs{color:var(--wn)}
+.res{background:linear-gradient(150deg,#1d5a47,#141c36 75%);border-color:#2b7a5f}
+.res .big{font-family:"Barlow Semi Condensed";font-size:46px;font-weight:700;line-height:1;color:var(--up)}
+.lines{margin:10px 0 0;font-size:14px}.lines div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.08)}
+.lines b{font-variant-numeric:tabular-nums}
+</style>
+<section id="v-calc" hidden>
+<div class="card res" aria-live="polite">
+<span class="mu" style="color:#bfe9d8">Pon tu limit de venta en</span>
+<div class="big" id="cLim">—</div>
+<div class="lines" id="cLines"></div>
+</div>
+<div class="card">
+<div class="disp"><span>Prima del contrato</span><b id="cDisp">0</b><small id="cDispS">Escribe la prima, ej. 0.50 = $50</small></div>
+<div class="row2">
+<div><span class="mu" style="font-size:13px">Contratos</span><div class="step"><button type="button" id="cMenos" aria-label="Menos contratos">−</button><b id="cCant">1</b><button type="button" id="cMas" aria-label="Más contratos">+</button></div></div>
+<div><span class="mu" style="font-size:13px">Tu plan</span><div class="chips" id="cPct"></div></div>
+</div>
+<div class="pad" id="cPad">
+<button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>.</button><button>0</button><button class="bs" data-k="bs" aria-label="Borrar">⌫</button>
+</div>
+<div class="acts" style="margin-top:12px"><button id="cLimpia">Limpiar</button><button class="p" id="cAnota" style="flex:1">Anotar esta operación</button></div>
+</div>
+<div class="card">
+<details><summary style="cursor:pointer;font-weight:600">Comisiones y % personalizado</summary>
+<div class="g" style="margin-top:10px">
+<label>Comisión por contrato $<input type="number" inputmode="decimal" step="0.01" min="0" id="cCom"></label>
+<label>Por posición (compra/venta) $<input type="number" inputmode="decimal" step="0.01" min="0" id="cPos"></label>
+<label>Otro % de plan<input type="number" inputmode="decimal" step="1" min="1" id="cOtro" placeholder="ej. 25"></label>
+</div>
+<p class="mu" style="margin-bottom:0">Fórmula: prima × 100 × contratos × (1 + tu %) + comisión × contratos + comisión por posición. El limit se redondea hacia arriba al centavo. Schwab publica $0.65 por contrato en cada compra o venta, más pequeños cargos regulatorios.</p>
+</details>
+</div>
+</section>
 <section id="v-plan" hidden>
 <div class="g" id="pk" style="margin-top:10px"></div>
 <div class="card"><h2>Qué regla te saltas más</h2><div id="rules"></div></div>
@@ -254,10 +301,10 @@ function ejemplos(){const r=REGLAS,out=[],d=new Date();let n=0;
 let edit=null, view=new Date(), dsel=hoy(), tab='ini', arm=null, modo='entrar', abierto=null;
 
 // ---------- navegación ----------
-const IC={ini:'<path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',tr:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',plan:'<path d="M9 11l2.5 2.5L16 9"/><path d="M12 21s-7.5-3.2-7.5-9.5V5.5L12 3l7.5 2.5v6C19.5 17.8 12 21 12 21z"/>'};
-const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',plan:'Plan'};
-function go(t){tab=t;for(const k in tabs)$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t];
- $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${v}</button>`).join('');scrollTo(0,0)}
+const IC={ini:'<path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',tr:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',plan:'<path d="M9 11l2.5 2.5L16 9"/><path d="M12 21s-7.5-3.2-7.5-9.5V5.5L12 3l7.5 2.5v6C19.5 17.8 12 21 12 21z"/>'};
+const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',calc:'Calculadora',plan:'Plan'};
+function go(t){tab=t;for(const k in tabs)$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t];$('fab').hidden=t==='calc';
+ $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${k==='calc'?'Calcular':v}</button>`).join('');scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 $('ircta').onclick=()=>{go('plan');$('cuenta').scrollIntoView({block:'center'})};
 function pantalla(p){$('carga').hidden=p!=='carga';$('login').hidden=p!=='login';$('app').hidden=p!=='app'}
@@ -407,6 +454,34 @@ $('imp').onclick=async()=>{let d;try{d=JSON.parse($('bk').value);if(!Array.isArr
  $('bmsg').textContent='Importando…';try{const g=await api.importar(l);S.ops=S.ops.concat(g);render();$('bk').value='';$('bmsg').textContent=`Importadas ${g.length} operaciones ✓`}catch(e){$('bmsg').textContent='No se pudo importar. Revisa que los datos estén completos.'}};
 $('wipe').onclick=async e=>{const b=e.currentTarget;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿Seguro? Toca otra vez';return}b.classList.remove('arm');b.textContent='Borrar todas mis operaciones';
  try{await api.borrarTodo();S.ops=[];render();$('bmsg').textContent='Operaciones borradas.'}catch(err){$('bmsg').textContent='No se pudo borrar.'}};
+
+
+// ---------- calculadora de limit ----------
+const CK='berand-calc';let C={p:'',n:1,pct:30,com:2,pos:0.6};
+try{Object.assign(C,JSON.parse(localStorage.getItem(CK))||{});C.p=''}catch(e){}
+const guardaC=()=>{try{localStorage.setItem(CK,JSON.stringify({pct:C.pct,com:C.com,pos:C.pos}))}catch(e){}};
+const PCTS=[10,20,30,50,100];
+const u2=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calcular(){const pr=parseFloat(C.p)||0,n=C.n,costo=pr*100*n,meta=costo*(1+C.pct/100),com=C.com*n+C.pos,total=meta+com;
+ $('cDisp').textContent=C.p||'0';$('cDispS').textContent=pr?`= ${u2(costo)} por ${n} contrato${n>1?'s':''}`:'Escribe la prima, ej. 0.50 = $50';$('cCant').textContent=n;
+ $('cPct').innerHTML=[...new Set(PCTS.concat(C.pct))].sort((a,b)=>a-b).map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===C.pct}">${v}%</button>`).join('');
+ if(!pr){$('cLim').textContent='—';$('cLines').innerHTML='<div><span>Escribe la prima con el teclado de abajo.</span></div>';return}
+ const lim=Math.ceil(total/(100*n)*100-1e-9)/100,rec=lim*100*n,neta=rec-costo-com;
+ $('cLim').textContent='$'+lim.toFixed(2);
+ const L=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+ $('cLines').innerHTML=L('Pagas por el contrato',u2(costo))+L(`Tu plan (+${C.pct}%)`,'+'+u2(meta-costo))+L('Comisiones',`+${u2(com)}`)+L('Mínimo a recibir',u2(total))+L(`Al vender en $${lim.toFixed(2)} recibes`,u2(rec))+L('Te queda limpio',`<span class="up">${(neta>=0?'+':'')+u2(neta)}</span>`)}
+$('cPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=C.p;
+ if(b.dataset.k==='bs')v=v.slice(0,-1);
+ else{const k=b.textContent;if(k==='.'){if(v.includes('.'))return;v=(v||'0')+'.'}else{if(/\.\d\d$/.test(v)||v.length>=7)return;v=v==='0'?k:v+k}}
+ C.p=v;calcular()};
+$('cMenos').onclick=()=>{C.n=Math.max(1,C.n-1);calcular()};$('cMas').onclick=()=>{C.n=Math.min(500,C.n+1);calcular()};
+$('cPct').onclick=e=>{const v=+e.target.dataset.v;if(v){C.pct=v;$('cOtro').value='';guardaC();calcular()}};
+$('cOtro').oninput=()=>{const v=+$('cOtro').value;if(v>0&&v<=1000){C.pct=v;guardaC();calcular()}};
+$('cCom').oninput=()=>{C.com=Math.max(0,+$('cCom').value||0);guardaC();calcular()};
+$('cPos').oninput=()=>{C.pos=Math.max(0,+$('cPos').value||0);guardaC();calcular()};
+$('cLimpia').onclick=()=>{C.p='';C.n=1;calcular()};
+$('cAnota').onclick=()=>{abrir();if(C.p){$('ent').value=parseFloat(C.p);$('cant').value=C.n;riesgo()}};
+$('cCom').value=C.com;$('cPos').value=C.pos;calcular();
 
 // ---------- arranque ----------
 const vistaPrevia=/claude|anthropic/.test(location.hostname);
