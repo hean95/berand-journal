@@ -336,11 +336,13 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 </div>
 
 <div id="dv" hidden role="dialog" aria-modal="true" aria-labelledby="dvt"><div class="dvw"><div class="dvh"><button id="dvx" class="ic" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dvt">Operación</h2></div><div id="dvc"></div></div></div>
+<div id="upd" hidden role="status" style="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:15;max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ac);color:#0b1124;border-radius:14px;padding:8px 8px 8px 14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4)"><span>Hay una versión nueva</span><button id="updb" style="background:#0b1124;color:#fff;border:0">Actualizar</button></div>
 <div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:10;background:var(--tx);color:var(--bg);border-radius:12px;padding:10px 16px;font-weight:600" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
+const BUILD='2026-12-27a';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -682,6 +684,12 @@ function confeti(){if(!P.confeti||matchMedia('(prefers-reduced-motion:reduce)').
  for(let i=0;i<70;i++){const e=document.createElement('i');e.style.cssText=`position:fixed;z-index:20;top:-12px;left:${Math.random()*100}vw;width:8px;height:12px;background:${cols[i%5]};border-radius:2px;pointer-events:none`;document.body.appendChild(e);
   e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+40}px) rotate(${Math.random()*720-360}deg)`}],{duration:1400+Math.random()*1200,easing:'cubic-bezier(.2,.6,.4,1)',delay:Math.random()*250}).onfinish=()=>e.remove()}}
 
+// ---------- aviso de versión nueva ----------
+async function revisaVersion(){if(location.protocol!=='https:'||/claude|anthropic/.test(location.hostname))return;
+ try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('upd').hidden=false}catch(e){}}
+$('updb').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisaVersion()});
+setTimeout(revisaVersion,3000);setInterval(revisaVersion,5*60*1000);
 // ---------- arranque ----------
 const vistaPrevia=/claude|anthropic/.test(location.hostname);
 if(vistaPrevia||!window.supabase){if(!window.supabase&&!vistaPrevia){$('lmsg').textContent='No se pudo conectar con el servidor. Puedes ver el ejemplo o recargar.'}
