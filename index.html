@@ -37,7 +37,7 @@ label{display:block;font-size:13px;color:var(--mu)}input[type=date]{text-align:s
 <style>
 .top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:rgba(11,17,36,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
 .brand{display:flex;align-items:center;gap:10px}
-.brand img{width:30px;height:30px;border-radius:8px}.brand b{display:block;font-family:"Barlow Semi Condensed";font-size:20px;line-height:1.05}.brand span{font-size:11px;color:var(--mu)}
+.brand img{width:30px;height:30px;border-radius:8px}.hsel{display:block;color:var(--mu)}.hsel select{width:auto;min-height:0;padding:0 16px 0 0;margin:0;border:0;background:none;color:var(--ac);font-size:12px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 6px) 55%,calc(100% - 2px) 55%;background-size:4px 4px;background-repeat:no-repeat;cursor:pointer}.brand b{display:block;font-family:"Barlow Semi Condensed";font-size:20px;line-height:1.05}.brand span{font-size:11px;color:var(--mu)}
 #demo{margin:10px 16px 0;background:var(--acd);border-radius:12px;padding:8px 12px;font-size:14px}
 main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 </style>
@@ -59,7 +59,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 </section>
 
 <div id="app" hidden>
-<header class="top"><div class="brand"><img src="icon-192.png" alt=""><div><b id="ttl">Inicio</b><span>Berand Journal</span></div></div><button id="ircta" class="ic" aria-label="Tu cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></header>
+<header class="top"><div class="brand"><img src="icon-192.png" alt=""><div><b id="ttl">Inicio</b><label class="hsel"><select id="hplan" aria-label="Plan activo"></select></label></div></div><button id="ircta" class="ic" aria-label="Tu cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></header>
 <p id="demo" hidden>Estás viendo datos de ejemplo. Nada se guarda.</p>
 <main>
 
@@ -166,6 +166,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 .step{display:flex;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-top:4px}
 .step b{flex:1;text-align:center;font-size:18px;font-family:"Barlow Semi Condensed"}.step button{min-height:36px;width:38px;padding:0;border:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips button{min-height:36px;padding:4px 12px;border-radius:999px;font-size:14px}
+#plist button{flex:none;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b1124}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .pad button{min-height:56px;font-size:24px;font-family:"Barlow Semi Condensed";border-radius:14px;background:var(--c2)}
@@ -214,7 +215,9 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 .acc2 summary::-webkit-details-marker{display:none}.acc2 summary span{color:var(--mu);font-weight:400;font-size:14px}
 .acc2>div{padding:0 14px 14px}
 </style>
-<div class="card" style="margin-top:10px"><h2>Tu plan</h2>
+<div class="chips" id="plist" style="margin-top:10px;overflow-x:auto;padding-bottom:2px"></div>
+<div class="card" style="margin-top:10px"><h2 id="ptit">Tu plan</h2>
+<label style="margin-bottom:10px">Nombre del plan o cuenta<input id="pnomb" maxlength="40" placeholder="Ej. Cuenta Schwab"></label>
 <div class="pf">
 <label>Tamaño de cuenta $<input type="number" inputmode="decimal" min="0" id="cta" placeholder="1000"><small id="h_cta"></small></label>
 <label>Máximo por entrada %<input type="number" inputmode="decimal" min="1" max="100" id="max"><small id="h_max"></small></label>
@@ -222,7 +225,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 <label>Salida en pérdida máxima %<input type="number" inputmode="decimal" min="1" max="100" id="mper"><small id="h_mper"></small></label>
 </div>
 <div class="psum" id="psum"></div>
-<button class="p" id="gplan" style="width:100%;margin-top:12px">Guardar plan</button><p id="pmsg" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div>
+<div class="acts" style="margin-top:12px"><button class="p" id="gplan" style="flex:1">Guardar plan</button><button class="dg" id="bplan">Borrar plan</button></div><p id="pmsg" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div>
 <details class="acc2"><summary>Tus reglas antes de entrar <span id="nreg"></span></summary><div>
 <label>Una por línea. Salen como checklist al anotar.<textarea id="reglas" rows="5"></textarea></label>
 <button id="greg" style="margin-top:10px">Guardar reglas</button> <span id="rmsg" class="mu" aria-live="polite"></span></div></details>
@@ -293,6 +296,9 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 .ck input{width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;border-radius:6px;border:2px solid var(--mu);background:none;display:grid;place-items:center}
 .ck input:checked{background:var(--ac);border-color:var(--ac)}.ck input:checked::after{content:'';width:6px;height:11px;border:solid #0b1124;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .med{display:flex;justify-content:space-between;font-weight:600;margin-top:6px}
+.ckd{margin-top:10px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:0 12px}.ckd summary{list-style:none;cursor:pointer;padding:10px 0}.ckd summary::-webkit-details-marker{display:none}
+.ckt{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}.ckt span:first-child::before{content:'▸ ';color:var(--mu)}.ckd[open] .ckt span:first-child::before{content:'▾ '}.ckd .bar{display:block;margin-top:6px}.ckd .ck:last-child{border-bottom:0}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
 .seg{display:flex;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-top:4px}
 .seg button{flex:1;border:0;background:none;min-height:36px;padding:6px;border-radius:9px;color:var(--mu);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ac);color:#0b1124}#tiposeg button[data-v=PUT][aria-pressed=true]{background:#f08ad8}
@@ -300,9 +306,9 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 <div id="ov" hidden>
 <form class="sheet" id="f" role="dialog" aria-modal="true" aria-labelledby="ftit">
 <header><h2 id="ftit" style="margin:0">Nueva operación</h2><button type="button" id="cerrar" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-<p class="med"><span>Antes de entrar</span><span id="ntxt"></span></p>
-<div class="bar"><i id="nbar" style="width:0"></i></div>
-<div id="checks"></div>
+<label style="margin-top:10px">Plan o cuenta<select id="fplan"></select></label>
+<details id="ckd" class="ckd"><summary><span class="ckt"><span>Checklist antes de entrar</span><span id="ntxt"></span></span><span class="bar"><i id="nbar" style="width:0"></i></span></summary>
+<div id="checks"></div></details>
 <div class="g" style="margin-top:14px">
 <label>Símbolo<input id="sym" placeholder="QQQ" required maxlength="8" autocapitalize="characters" autocomplete="off"></label>
 <div><span class="mu" style="font-size:13px">Tipo</span><div class="seg" id="tiposeg"><button type="button" data-v="CALL" aria-pressed="true">CALL</button><button type="button" data-v="PUT" aria-pressed="false">PUT</button></div><input type="hidden" id="tipo" value="CALL"></div>
@@ -338,7 +344,7 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
-let S={ops:[],cta:0,max:10,mref:10,mper:25,reglas:[...REGLAS]}, user=null, sb=null, demo=false;
+let S={ops:[],planes:[],act:'todos',pe:null,cta:0,max:10,mref:10,mper:25,reglas:[...REGLAS]}, user=null, sb=null, demo=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const usd=(n,d=2)=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d});
 const sg=n=>(n>0?'+':'')+usd(n);
@@ -355,28 +361,48 @@ const s=v=>v==null?'':String(v);
 const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)};
 
 // ---------- datos: Supabase o modo ejemplo ----------
-const deFila=r=>({id:r.id,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
-const aFila=o=>({fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
+const deFila=r=>({id:r.id,plan:r.plan_id||null,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
+const aFila=o=>({plan_id:o.plan||null,fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
+const dePlan=r=>({id:r.id,nombre:r.nombre,cta:+r.cuenta||0,max:+r.max_riesgo||10,mref:r.max_refuerzo==null?10:+r.max_refuerzo,mper:+r.max_perdida||25});
+const aPlan=p=>({nombre:String(p.nombre).slice(0,40)||'Plan',cuenta:p.cta,max_riesgo:p.max,max_refuerzo:p.mref,max_perdida:p.mper});
 const api={
  async cargar(){if(demo)return;
-  const [a,o]=await Promise.all([sb.from('ajustes').select('cuenta,max_riesgo,max_refuerzo,max_perdida,reglas').maybeSingle(),sb.from('operaciones').select('*').order('fecha',{ascending:false})]);
-  if(a.error||o.error)throw a.error||o.error;
-  if(a.data){S.cta=+a.data.cuenta||0;S.max=+a.data.max_riesgo||10;S.mref=a.data.max_refuerzo==null?10:+a.data.max_refuerzo;S.mper=+a.data.max_perdida||25;S.reglas=a.data.reglas}
-  else{const r=await sb.from('ajustes').insert({}).select('cuenta,max_riesgo,reglas').single();if(r.error)throw r.error;S.reglas=r.data.reglas}
+  const [a,pl,o]=await Promise.all([sb.from('ajustes').select('reglas').maybeSingle(),sb.from('planes').select('*').order('created_at'),sb.from('operaciones').select('*').order('fecha',{ascending:false})]);
+  if(a.error||pl.error||o.error)throw a.error||pl.error||o.error;
+  if(a.data)S.reglas=a.data.reglas;else{const r=await sb.from('ajustes').insert({}).select('reglas').single();if(r.error)throw r.error;S.reglas=r.data.reglas}
+  S.planes=pl.data.map(dePlan);
+  if(!S.planes.length){const r=await sb.from('planes').insert({nombre:'Principal'}).select().single();if(r.error)throw r.error;S.planes=[dePlan(r.data)]}
   S.ops=o.data.map(deFila)},
  async guardar(o,id){if(demo)return{...o,id:id||'x'+Math.random().toString(36).slice(2)};
   const q=id?sb.from('operaciones').update(aFila(o)).eq('id',id):sb.from('operaciones').insert(aFila(o));
   const {data,error}=await q.select().single();if(error)throw error;return deFila(data)},
  async borrar(id){if(demo)return;const {error}=await sb.from('operaciones').delete().eq('id',id);if(error)throw error},
- async plan(n){if(demo)return;const {error}=await sb.from('ajustes').update({cuenta:n.cta,max_riesgo:n.max,max_refuerzo:n.mref,max_perdida:n.mper,reglas:n.reglas}).eq('user_id',user.id);if(error)throw error},
+ async planGuardar(p){if(demo)return{...p,id:p.id||'p'+Date.now()};
+  const q=p.id?sb.from('planes').update(aPlan(p)).eq('id',p.id):sb.from('planes').insert(aPlan(p));
+  const {data,error}=await q.select().single();if(error)throw error;return dePlan(data)},
+ async planBorrar(id){if(demo)return;const {error}=await sb.from('planes').delete().eq('id',id);if(error)throw error},
+ async reglas(r){if(demo)return;const {error}=await sb.from('ajustes').update({reglas:r}).eq('user_id',user.id);if(error)throw error},
  async importar(l){if(demo)return l.map((o,i)=>({...o,id:'i'+Date.now()+i}));const {data,error}=await sb.from('operaciones').insert(l.map(aFila)).select();if(error)throw error;return data.map(deFila)},
  async borrarTodo(){if(demo)return;const {error}=await sb.from('operaciones').delete().eq('user_id',user.id);if(error)throw error}
 };
+// ---------- planes ----------
+const AK='berand-act';
+const planDe=id=>S.planes.find(p=>p.id===id)||null;
+const V=()=>S.act==='todos'?S.ops:S.ops.filter(o=>o.plan===S.act);
+function syncAct(){if(S.act!=='todos'&&!planDe(S.act))S.act=S.planes.length>1?'todos':(S.planes[0]?.id||'todos');
+ if(S.planes.length===1)S.act=S.planes[0].id;
+ const p=planDe(S.act)||S.planes[0]||{cta:0,max:10,mref:10,mper:25};
+ S.cta=S.act==='todos'?sum(S.planes.map(x=>x.cta)):p.cta;S.max=p.max;S.mref=p.mref;S.mper=p.mper;
+ try{localStorage.setItem(AK,S.act)}catch(e){}
+ const op=S.planes.map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('');
+ $('hplan').innerHTML=op+(S.planes.length>1?'<option value="todos">Todos los planes</option>':'');$('hplan').value=S.act;
+ $('fplan').innerHTML=op}
+$('hplan').onchange=()=>{S.act=$('hplan').value;S.pe=null;syncAct();plan();render()};
 function ejemplos(){const r=REGLAS,out=[],d=new Date();let n=0;
  const plan=[['QQQ','CALL',672,2,0.62,0.95,4],['QQQ','CALL',679,1,0.55,0.74,4],['SPY','PUT',724,1,0.80,0.90,3],['QQQ','CALL',665,1,0.48,0.43,2],['IWM','PUT',255,2,0.40,0.44,4],['QQQ','CALL',671,1,0.60,0.81,4],['NVDA','PUT',139,1,1.44,1.95,4],['AMD','PUT',415,1,1.15,0.70,1],['QQQ','CALL',683,2,0.51,0.82,4],['SPY','CALL',730,1,0.90,0.40,2],['QQQ','CALL',673,1,0.47,0.70,3],['TSLA','CALL',420,1,2.10,1.40,1]];
  for(let i=0;out.length<plan.length&&i<60;i++){const x=new Date(d);x.setDate(d.getDate()-i);if(x.getDay()%6===0)continue;
   const [sym,tipo,strike,cant,ent,sal,k]=plan[n++],ok=r.slice(0,k);
-  out.push({id:'e'+n,fecha:iso(x),sym,tipo,strike:String(strike),venc:iso(x),cant:String(cant),ent:String(ent),sal:String(sal),com:'',rc:n===10?'1':'',rp:n===10?'0.6':'',nota:k<4?'Entré sin esperar confirmación.':'',reglas:[...r],ok})}
+  out.push({id:'e'+n,plan:n%4===0?'p2':'p1',fecha:iso(x),sym,tipo,strike:String(strike),venc:iso(x),cant:String(cant),ent:String(ent),sal:String(sal),com:'',rc:n===10?'1':'',rp:n===10?'0.6':'',nota:k<4?'Entré sin esperar confirmación.':'',reglas:[...r],ok})}
  return out}
 
 let edit=null, view=new Date(), dsel=hoy(), tab='ini', arm=null, modo='entrar', abierto=null;
@@ -403,8 +429,8 @@ $('lf').onsubmit=async e=>{e.preventDefault();if(!sb){$('lmsg').textContent='No 
  finally{$('lbtn').disabled=false}};
 $('salir').onclick=()=>{if(demo){demo=false;$('demo').hidden=true;pantalla('login');return}sb.auth.signOut()};
 $('verdemo').onclick=()=>modoEjemplo();
-function modoEjemplo(){demo=true;S={ops:ejemplos(),cta:2000,max:10,mref:10,mper:25,reglas:[...REGLAS]};$('demo').hidden=false;$('quien').textContent='Modo de ejemplo.';$('salir').textContent='Salir del ejemplo';arrancar()}
-function arrancar(){plan();perfil();render();go(tab==='aj'?'ini':tab);pantalla('app')}
+function modoEjemplo(){demo=true;S={ops:ejemplos(),planes:[{id:'p1',nombre:'Principal',cta:2000,max:10,mref:10,mper:25},{id:'p2',nombre:'Cuenta pequeña',cta:500,max:20,mref:10,mper:30}],act:'todos',pe:null,cta:0,max:10,mref:10,mper:25,reglas:[...REGLAS]};$('demo').hidden=false;$('quien').textContent='Modo de ejemplo.';$('salir').textContent='Salir del ejemplo';arrancar()}
+function arrancar(){try{const a=localStorage.getItem(AK);if(a)S.act=a}catch(e){}syncAct();plan();perfil();render();go(tab==='aj'?'ini':tab);pantalla('app')}
 async function entrar(u){user=u;demo=false;$('demo').hidden=true;$('salir').textContent='Cerrar sesión';pantalla('carga');$('carga').textContent='Cargando tus operaciones…';
  try{await api.cargar();$('quien').textContent='Conectado como '+u.email;arrancar()}
  catch(e){$('carga').innerHTML='No se pudieron cargar tus datos. Revisa tu conexión y <button id="reint">Reintentar</button>';$('reint').onclick=()=>entrar(u)}}
@@ -414,27 +440,27 @@ const F=['fecha','sym','tipo','strike','venc','cant','ent','sal','com','rc','rp'
 function setTipo(v){$('tipo').value=v;for(const b of $('tiposeg').children)b.setAttribute('aria-pressed',b.dataset.v===v)}
 $('tiposeg').onclick=e=>{const v=e.target.dataset.v;if(v)setTipo(v)};
 function checks(sel=[]){$('checks').innerHTML=S.reglas.map((r,i)=>`<label class="ck"><input type="checkbox" id="r${i}" ${sel.includes(r)?'checked':''}>${esc(r)}</label>`).join('')}
-function riesgo(){const n=S.reglas.filter((r,i)=>$('r'+i)?.checked).length,t=S.reglas.length;$('ntxt').textContent=t?`${n} de ${t}`:'sin reglas';$('nbar').style.width=(t?n/t*100:0)+'%';
+function riesgo(){const P=planDe($('fplan').value)||{cta:S.cta,max:S.max,mref:S.mref,mper:S.mper};const n=S.reglas.filter((r,i)=>$('r'+i)?.checked).length,t=S.reglas.length;$('ntxt').textContent=t?`${n} de ${t}`:'sin reglas';$('nbar').style.width=(t?n/t*100:0)+'%';
  const c=(+$('cant').value||0)*(+$('ent').value||0)*100,tot=c+(+$('rc').value||0)*(+$('rp').value||0)*100,el=$('riesgo');
  if(!c){el.textContent='';return}
- const ref=tot-c,ent=+$('ent').value||0,stop=Math.ceil(ent*(1-S.mper/100)*100-1e-9)/100;
+ const ref=tot-c,ent=+$('ent').value||0,stop=Math.ceil(ent*(1-P.mper/100)*100-1e-9)/100;
  let x=`Entrada ${usd(c)}`,w=false;
- if(S.cta>0){const p=c/S.cta*100;if(p>S.max){w=true;x+=` · ${p.toFixed(1)}% de tu cuenta, supera tu máximo de ${S.max}%`}else x+=` · ${p.toFixed(1)}% de tu cuenta`;
-  if(ref>0){const q=ref/S.cta*100;x+=` · refuerzo ${usd(ref)} (${q.toFixed(1)}%)`;if(q>S.mref){w=true;x+=`, supera tu máximo de ${S.mref}%`}}}
+ if(P.cta>0){const p=c/P.cta*100;if(p>P.max){w=true;x+=` · ${p.toFixed(1)}% de tu cuenta, supera tu máximo de ${P.max}%`}else x+=` · ${p.toFixed(1)}% de tu cuenta`;
+  if(ref>0){const q=ref/P.cta*100;x+=` · refuerzo ${usd(ref)} (${q.toFixed(1)}%)`;if(q>P.mref){w=true;x+=`, supera tu máximo de ${P.mref}%`}}}
  else x+=' · pon tu cuenta en Plan para ver el %';
- if(ent>0)x+=` · si va en contra, sal en ${stop.toFixed(2)} (−${S.mper}%)`;
+ if(ent>0)x+=` · si va en contra, sal en ${stop.toFixed(2)} (−${P.mper}%)`;
  el.textContent=x;el.className=w?'wn':'mu'}
 $('f').addEventListener('input',riesgo);
-function abrir(o){edit=o?.id||null;$('f').reset();setTipo('CALL');$('fecha').value=hoy();$('msg').textContent='';
+function abrir(o){edit=o?.id||null;$('f').reset();setTipo('CALL');$('fecha').value=hoy();$('msg').textContent='';$('ckd').open=false;$('fplan').value=o?.plan&&planDe(o.plan)?o.plan:(planDe(S.act)?S.act:S.planes[0]?.id||'');
  if(o){F.forEach(k=>$(k).value=o[k]??'');setTipo(o.tipo);if(o.com||o.rc||o.nota)$('f').querySelector('details').open=true}
- checks(o?.ok||[]);$('ftit').textContent=o?'Editar operación':'Nueva operación';riesgo();$('ov').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>(o?$('sym'):$('r0')||$('sym')).focus(),50)}
+ checks(o?.ok||[]);$('ftit').textContent=o?'Editar operación':'Nueva operación';riesgo();$('ov').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('sym').focus(),50)}
 function cerrar(){$('ov').hidden=true;document.body.style.overflow='';edit=null}
 $('fab').onclick=()=>abrir();$('cerrar').onclick=cerrar;
 $('ov').onclick=e=>{if(e.target===$('ov'))cerrar()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)cerrar()});
 $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).value.trim());o.sym=o.sym.toUpperCase();
  if((+o.rc>0)!==(+o.rp>0)){$('msg').textContent='El refuerzo necesita contratos y prima.';return}
- o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);
+ o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);o.plan=$('fplan').value||null;
  $('gbtn').disabled=true;$('msg').textContent='Guardando…';
  try{const g=await api.guardar(o,edit);S.ops=S.ops.filter(x=>x.id!==g.id).concat(g);cerrar();render();toast(o.ok.length===o.reglas.length?'Guardada ✓ Cumpliste tu plan':'Guardada ✓');if(pl(g)>0)confeti()}
  catch(err){$('msg').textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'}
@@ -442,7 +468,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).v
 
 // ---------- cálculos ----------
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const cerradas=()=>S.ops.filter(o=>!abierta(o)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+const cerradas=()=>V().filter(o=>!abierta(o)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
 function metr(l){const v=l.map(pl),g=v.filter(x=>x>0),p=v.filter(x=>x<0),gw=sum(g),gl=-sum(p);
  let a=0,pk=0,dd=0;for(const x of v){a+=x;pk=Math.max(pk,a);dd=Math.min(dd,a-pk)}
  return{n:l.length,tot:sum(v),wr:l.length?g.length/l.length*100:null,pf:gl?gw/gl:(gw?Infinity:null),rr:g.length&&p.length?(gw/g.length)/(gl/p.length):null,dd}}
@@ -462,7 +488,7 @@ function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.
  const box=(t,v,sub,k='',info='')=>`<div class="card k"><span>${t}</span>${info?`<button class="inf" data-it="${esc(t)}" data-i="${esc(info)}" aria-label="Qué es ${esc(t)}">ⓘ</button>`:''}<b class="${k}">${v}</b><small>${sub}</small></div>`;
  window.boxI=box;
  const dp=c.length?Math.round(c.filter(full).length/c.length*100):null;
- $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn','Todo lo que ganaste dividido entre todo lo que perdiste. Más de 1 significa que ganas más de lo que pierdes.')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media','','Tu ganancia promedio dividida entre tu pérdida promedio. Un 0.5 quiere decir que cuando pierdes, pierdes el doble de lo que ganas cuando ganas.')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'','Lo más que bajó tu resultado acumulado desde su punto más alto. Mide cuánto puede doler una mala racha.')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',S.ops.filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
+ $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn','Todo lo que ganaste dividido entre todo lo que perdiste. Más de 1 significa que ganas más de lo que pierdes.')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media','','Tu ganancia promedio dividida entre tu pérdida promedio. Un 0.5 quiere decir que cuando pierdes, pierdes el doble de lo que ganas cuando ganas.')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'','Lo más que bajó tu resultado acumulado desde su punto más alto. Mide cuánto puede doler una mala racha.')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',V().filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
  curva(c);
  const si=c.filter(full),no=c.filter(o=>!full(o)),ms=metr(si),mn=metr(no);
  $('disc').innerHTML=c.length?`<div class="cmp"><div><span class="mu">Cumpliendo todas tus reglas</span>${grupo(si)}</div><div><span class="mu">Saltándote alguna</span>${grupo(no)}</div></div><p class="mu" style="margin-bottom:0">${ms.n&&mn.n?(ms.tot>mn.tot?`Seguir tu plan te ha dado ${usd(ms.tot-mn.tot)} más.`:'Por ahora saltarte reglas no te ha costado, pero con pocos trades no se puede concluir.'):'Anota más trades para comparar.'}</p>`:'<p class="mu">Cierra algunos trades para ver la comparación.</p>';
@@ -487,14 +513,14 @@ const ro=new ResizeObserver(draw);ro.observe(eq);
 const nt=n=>`${n} trade${n===1?'':'s'}`;
 function cal(){const y=view.getFullYear(),m=view.getMonth(),k0=`${y}-${String(m+1).padStart(2,'0')}`;
  $('mes').innerHTML=esc(view.toLocaleDateString('es',{month:'long'}))+` <span class="mu" style="font-size:16px">${y}</span>`;
- const delMes=S.ops.filter(o=>o.fecha.startsWith(k0)),mt=sum(delMes.filter(o=>!abierta(o)).map(pl));
+ const delMes=V().filter(o=>o.fecha.startsWith(k0)),mt=sum(delMes.filter(o=>!abierta(o)).map(pl));
  $('mesres').innerHTML=`Resultado del mes <b class="${cls(mt)}">${esc(sg(Math.round(mt*100)/100))}</b>`;
  const finde=delMes.some(o=>{const d=new Date(o.fecha+'T12:00').getDay();return d===0||d===6}),nd=finde?7:5;
  $('grid').style.setProperty('--dias',nd);$('grid').className='cal'+(finde?' siete':'');
  let h=['L','M','M','J','V','S','D'].slice(0,nd).concat('Sem.').map(d=>`<div class="hd">${d}</div>`).join('');
  const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7)),last=new Date(y,m+1,0);
  for(let w=new Date(start);w<=last;w.setDate(w.getDate()+7)){let wt=0,wn=0;
-  for(let i=0;i<7;i++){const d=new Date(w);d.setDate(w.getDate()+i);const k=iso(d),l=S.ops.filter(o=>o.fecha===k),lc=l.filter(o=>!abierta(o)),t=sum(lc.map(pl));
+  for(let i=0;i<7;i++){const d=new Date(w);d.setDate(w.getDate()+i);const k=iso(d),l=V().filter(o=>o.fecha===k),lc=l.filter(o=>!abierta(o)),t=sum(lc.map(pl));
    if(d.getMonth()===m){wt+=t;wn+=lc.length}
    if(i>=nd)continue;
    if(d.getMonth()!==m){h+='<span class="fuera"></span>';continue}
@@ -502,7 +528,7 @@ function cal(){const y=view.getFullYear(),m=view.getMonth(),k0=`${y}-${String(m+
    h+=`<button data-k="${k}" class="${c}" aria-label="${esc(fdate(k))}${lc.length?', '+esc(sg(t)):''}"><span class="dn">${d.getDate()}</span>${lc.length?`<b>${esc(sg(Math.round(t)).replace('.00',''))}</b><em>${lc.length} op</em>`:l.length?'<em>abierta</em>':''}${l.some(o=>!full(o))?'<i class="x" aria-hidden="true"></i>':''}</button>`}
   h+=`<div class="wk"><span>Semana</span>${wn?`<b class="${cls(wt)}">${esc(sg(Math.round(wt)))}</b><span>${wn} op</span>`:'<span>—</span>'}</div>`}
  $('grid').innerHTML=h;
- const dl=S.ops.filter(o=>o.fecha===dsel);$('dtit').textContent=fdate(dsel);
+ const dl=V().filter(o=>o.fecha===dsel);$('dtit').textContent=fdate(dsel);
  $('dlist').innerHTML=dl.length?dl.map(card).join(''):'<p class="mu" style="margin:6px 0 0">Sin operaciones este día.</p>'}
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){dsel=b.dataset.k;cal()}};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);cal()};
@@ -513,7 +539,7 @@ const pct=o=>{const c=costo(o);return abierta(o)||!c?null:pl(o)/c*100};
 const dfecha=k=>new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'});
 const prima=v=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3});
 function card(o){const v=pl(o),op=abierto===o.id,pc=pct(o),vc=o.venc?' · '+esc(dfecha(o.venc)):'';
- return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(dfecha(o.fecha))} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
+ return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(dfecha(o.fecha))} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}${S.act==='todos'&&S.planes.length>1?' · '+esc(planDe(o.plan)?.nombre||'sin plan'):''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
  ${op?`<div class="det"><div class="io"><div><span>Entrada <i class="tag b">Compra</i></span><b>${esc(prima(o.ent))}</b></div><div><span>Salida <i class="tag s">Venta</i></span><b>${abierta(o)?'—':esc(prima(o.sal))}</b></div></div>
  <div class="acts"><button class="p" data-v="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ver detalles</button><button data-e="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button></div>
  <button class="nota" data-v="${esc(o.id)}" data-n="1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>${o.nota?esc(o.nota.length>90?o.nota.slice(0,90)+'…':o.nota):'Agregar comentario'}</span></button></div>`:''}</div>`}
@@ -526,7 +552,7 @@ function detalle(id,foco){const o=S.ops.find(x=>x.id===id);if(!o)return;dvId=id;
  $('dvc').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span style="flex:1"><span class="sym" style="font-family:'Barlow Semi Condensed';font-weight:700;font-size:22px">${esc(o.sym)}</span> <span class="chip">${esc(o.strike)}${o.venc?' · vence '+esc(dfecha(o.venc)):''}</span><br><span class="mu">${esc(fdate(o.fecha))}</span></span><span style="text-align:end"><span class="bigpl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}</span>${pc==null?'':`<br><b class="${cls(v)}">${pc>0?'+':''}${pc.toFixed(1)}%</b>`}</span></div>
  <div class="card"><div class="sec"><h3>Entrada</h3><i class="tag b">Compra</i></div><div class="kv">${K('Total pagado',esc(u2(pag+pagR)),'tot')}${K('Prima por unidad',esc(prima(o.ent)))}${K('Prima por contrato',esc(u2(o.ent*100)))}${K('Contratos',n)}${rc?K('Refuerzo',`${rc} × ${esc(prima(o.rp))} = ${esc(u2(pagR))}`):''}</div></div>
  <div class="card"><div class="sec"><h3>Salida</h3><i class="tag s">Venta</i></div>${abierta(o)?'<p class="mu" style="margin:0">Todavía abierta. Edítala para poner la prima de salida cuando la cierres.</p>':`<div class="kv">${K('Total recibido',esc(u2(rec)),'tot')}${K('Prima por unidad',esc(prima(o.sal)))}${K('Prima por contrato',esc(u2(o.sal*100)))}${K('Contratos',n+rc)}</div>`}</div>
- <div class="card"><div class="sec"><h3>Resultado</h3></div><div class="kv">${abierta(o)?K('Resultado','Abierta'):K('Recibido − pagado',esc(sg(Math.round((rec-pag-pagR)*100)/100)))+K('Comisiones',com?'−'+esc(u2(com)):'—')+K('Resultado neto',`<span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span>`,'tot')}${!abierta(o)&&pc!=null&&pc<0?K('Tu pérdida máxima (−'+S.mper+'%)',pc< -S.mper?'<span class="dn">La pasaste</span>':'<span class="up">Dentro</span>'):''}${K('Días al vencimiento al entrar',dias==null?'—':dias===0?'0 (mismo día)':dias)}</div></div>
+ <div class="card"><div class="sec"><h3>Resultado</h3></div><div class="kv">${abierta(o)?K('Resultado','Abierta'):K('Recibido − pagado',esc(sg(Math.round((rec-pag-pagR)*100)/100)))+K('Comisiones',com?'−'+esc(u2(com)):'—')+K('Resultado neto',`<span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span>`,'tot')}${!abierta(o)&&pc!=null&&pc<0?K('Tu pérdida máxima (−'+(planDe(o.plan)?.mper??S.mper)+'%)',pc< -(planDe(o.plan)?.mper??S.mper)?'<span class="dn">La pasaste</span>':'<span class="up">Dentro</span>'):''}${K('Días al vencimiento al entrar',dias==null?'—':dias===0?'0 (mismo día)':dias)}</div></div>
  <div class="card"><div class="sec"><h3>Tu checklist</h3><span class="mu">${o.ok.length} de ${o.reglas.length}</span></div>${o.reglas.length?`<ul class="rl">${o.reglas.map(r=>o.ok.includes(r)?`<li><span class="ok">✓</span>${esc(r)}</li>`:`<li><span class="no">✕</span>${esc(r)}</li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Sin reglas en esta operación.</p>'}</div>
  <div class="card"><div class="sec"><h3>Comentario privado</h3></div><textarea id="dvn" rows="4" maxlength="2000" placeholder="¿Por qué entraste y qué aprendiste de esta operación?">${esc(o.nota)}</textarea><button class="p" id="dvg" style="width:100%;margin-top:10px">Guardar comentario</button><p id="dvm" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div>
  <div class="acts" style="margin-top:12px"><button data-e="${esc(o.id)}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar operación</button><button data-d="${esc(o.id)}" class="dg${arm===o.id?' arm':''}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>${arm===o.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div>`;
@@ -545,12 +571,12 @@ async function accion(e){const b=e.target.closest('button');if(!b)return;const {
  if(ed)abrir(S.ops.find(o=>o.id===ed));
  if(d){if(arm!==d){arm=d;render();return}b.disabled=true;try{await api.borrar(d);S.ops=S.ops.filter(o=>o.id!==d);toast('Borrada')}catch(err){toast('No se pudo borrar')}arm=null;render()}}
 $('tlist').onclick=accion;$('dlist').onclick=accion;
-function lista(){const q=$('q').value.trim().toUpperCase(),l=[...S.ops].filter(o=>!q||o.sym.includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha)),t=sum(l.map(pl));
+function lista(){const q=$('q').value.trim().toUpperCase(),l=[...V()].filter(o=>!q||o.sym.includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha)),t=sum(l.map(pl));
  $('trres').innerHTML=l.length?`${nt(l.length)} · <b class="${cls(t)}">${esc(sg(Math.round(t*100)/100))}</b>`:'';
  $('tlist').innerHTML=l.length?l.map(card).join(''):`<p class="mu" style="margin:0">${q?'No hay trades con ese símbolo.':'Aún no hay operaciones. Toca + para anotar la primera.'}</p>`}
 $('q').oninput=lista;
 
-function planStats(){const all=[...S.ops].sort((a,b)=>a.fecha.localeCompare(b.fecha)),k=hoy().slice(0,7),mes=all.filter(o=>o.fecha.startsWith(k));
+function planStats(){const all=[...V()].sort((a,b)=>a.fecha.localeCompare(b.fecha)),k=hoy().slice(0,7),mes=all.filter(o=>o.fecha.startsWith(k));
  let racha=0;for(let i=all.length-1;i>=0&&full(all[i]);i--)racha++;
  const box=window.boxI||((t,v,sub,c='')=>`<div class="card k"><span>${t}</span><b class="${c}">${v}</b><small>${sub}</small></div>`);
  const dm=mes.length?Math.round(mes.filter(full).length/mes.length*100):null;
@@ -565,15 +591,24 @@ function planHint(){const v=planVals(),e=v.cta*v.max/100,r=v.cta*v.mref/100,pe=e
  $('h_cta').textContent=v.cta?'':'Pon tu cuenta para ver los montos';
  $('h_max').textContent=v.cta?`= ${usd(e,0)} por entrada`:'';$('h_mref').textContent=v.cta?`= ${usd(r,0)} para reforzar`:'';$('h_mper').textContent=`sales al −${v.mper}%`;
  $('psum').innerHTML=v.cta?`Entras con hasta <b>${esc(usd(e,0))}</b>${v.mref?` y refuerzas con hasta <b>${esc(usd(r,0))}</b> más`:''}. Si va en contra, sales al <b>−${v.mper}%</b>: en una entrada completa pierdes como mucho <b>${esc(usd(pe,0))}</b> (${(pe/v.cta*100).toFixed(1)}% de tu cuenta).`:'Escribe el tamaño de tu cuenta y te digo cuánto puedes poner en cada entrada, cuánto en un refuerzo y cuánto perderías como máximo.'}
-function plan(){$('cta').value=S.cta||'';$('max').value=S.max;$('mref').value=S.mref;$('mper').value=S.mper;$('reglas').value=S.reglas.join('\n');$('nreg').textContent=S.reglas.length+' reglas';planHint()}
+function plan(){if(S.pe!=='nuevo'&&!planDe(S.pe))S.pe=planDe(S.act)?S.act:(S.planes[0]?.id||'nuevo');
+ const p=S.pe==='nuevo'?{nombre:'',cta:0,max:10,mref:10,mper:25}:planDe(S.pe);
+ $('plist').innerHTML=S.planes.map(x=>`<button type="button" data-p="${esc(x.id)}" aria-pressed="${x.id===S.pe}">${esc(x.nombre)}</button>`).join('')+`<button type="button" data-p="nuevo" aria-pressed="${S.pe==='nuevo'}">+ Nuevo plan</button>`;
+ $('ptit').textContent=S.pe==='nuevo'?'Nuevo plan':'Tu plan';$('pnomb').value=p.nombre;
+ $('cta').value=p.cta||'';$('max').value=p.max;$('mref').value=p.mref;$('mper').value=p.mper;$('bplan').hidden=S.pe==='nuevo'||S.planes.length<2;$('bplan').classList.remove('arm');$('bplan').textContent='Borrar plan';
+ $('reglas').value=S.reglas.join('\n');$('nreg').textContent=S.reglas.length+' reglas';planHint()}
+$('plist').onclick=e=>{const b=e.target.closest('button');if(b){S.pe=b.dataset.p;$('pmsg').textContent='';plan();if(S.pe==='nuevo')$('pnomb').focus()}};
 ['cta','max','mref','mper'].forEach(i=>$(i).addEventListener('input',planHint));
-$('gplan').onclick=async()=>{const n={...planVals(),reglas:S.reglas};
- $('pmsg').textContent='Guardando…';try{await api.plan(n);Object.assign(S,n);plan();render();$('pmsg').textContent='Plan guardado ✓'}catch(e){$('pmsg').textContent='No se pudo guardar'}};
-$('greg').onclick=async()=>{const n={cta:S.cta,max:S.max,mref:S.mref,mper:S.mper,reglas:[...new Set($('reglas').value.split('\n').map(s=>s.trim()).filter(Boolean))]};
- $('rmsg').textContent='Guardando…';try{await api.plan(n);Object.assign(S,n);plan();render();$('rmsg').textContent='Reglas guardadas ✓'}catch(e){$('rmsg').textContent='No se pudo guardar'}};
+$('gplan').onclick=async()=>{const nom=$('pnomb').value.trim();if(!nom){$('pmsg').textContent='Ponle un nombre al plan.';$('pnomb').focus();return}
+ const n={...planVals(),nombre:nom,id:S.pe==='nuevo'?null:S.pe};
+ $('pmsg').textContent='Guardando…';try{const g=await api.planGuardar(n);const nuevo=!n.id;S.planes=nuevo?S.planes.concat(g):S.planes.map(x=>x.id===g.id?g:x);S.pe=g.id;if(nuevo&&S.planes.length===2&&S.act!=='todos')S.act=S.act;syncAct();plan();render();$('pmsg').textContent=nuevo?'Plan creado ✓':'Plan guardado ✓'}catch(e){$('pmsg').textContent='No se pudo guardar'}};
+$('bplan').onclick=async()=>{const b=$('bplan'),id=S.pe;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿Seguro? Toca otra vez';$('pmsg').textContent='Sus operaciones no se borran: quedan en "Todos los planes" sin plan.';return}
+ try{await api.planBorrar(id);S.planes=S.planes.filter(x=>x.id!==id);S.ops=S.ops.map(o=>o.plan===id?{...o,plan:null}:o);if(S.act===id)S.act='todos';S.pe=null;syncAct();plan();render();$('pmsg').textContent='Plan borrado.'}catch(e){$('pmsg').textContent='No se pudo borrar'}};
+$('greg').onclick=async()=>{const r=[...new Set($('reglas').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+ $('rmsg').textContent='Guardando…';try{await api.reglas(r);S.reglas=r;plan();render();$('rmsg').textContent='Reglas guardadas ✓'}catch(e){$('rmsg').textContent='No se pudo guardar'}};
 $('exp').onclick=async()=>{$('bk').value=JSON.stringify({ops:S.ops.map(({id,...o})=>o),cta:S.cta,max:S.max,mref:S.mref,mper:S.mper,reglas:S.reglas});try{await navigator.clipboard.writeText($('bk').value);$('bmsg').textContent='Copiado ✓'}catch(e){$('bk').select();$('bmsg').textContent='Selecciona el texto y cópialo.'}};
 $('imp').onclick=async()=>{let d;try{d=JSON.parse($('bk').value);if(!Array.isArray(d.ops)||!d.ops.every(o=>o&&/^\d{4}-\d\d-\d\d$/.test(o.fecha)&&o.sym&&Array.isArray(o.ok)&&Array.isArray(o.reglas)))throw 0}catch(e){$('bmsg').textContent='Ese texto no es un respaldo válido.';return}
- const l=d.ops.filter(o=>!o.demo);if(!l.length){$('bmsg').textContent='Ese respaldo no tiene operaciones (los ejemplos no se importan).';return}
+ const l=d.ops.filter(o=>!o.demo).map(o=>({...o,plan:planDe(S.act)?S.act:(S.planes[0]?.id||null)}));if(!l.length){$('bmsg').textContent='Ese respaldo no tiene operaciones (los ejemplos no se importan).';return}
  $('bmsg').textContent='Importando…';try{const g=await api.importar(l);S.ops=S.ops.concat(g);render();$('bk').value='';$('bmsg').textContent=`Importadas ${g.length} operaciones ✓`}catch(e){$('bmsg').textContent='No se pudo importar. Revisa que los datos estén completos.'}};
 $('wipe').onclick=async e=>{const b=e.currentTarget;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿Seguro? Toca otra vez';return}b.classList.remove('arm');b.textContent='Borrar todas mis operaciones';
  try{await api.borrarTodo();S.ops=[];render();$('bmsg').textContent='Operaciones borradas.'}catch(err){$('bmsg').textContent='No se pudo borrar.'}};
