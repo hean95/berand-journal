@@ -15,15 +15,19 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.n,.k b,.cal b,.pl{font-family:"Barlow Semi Condensed","Source Sans 3",sans-serif;font-variant-numeric:tabular-nums}
-h2{font-size:20px;margin:0 0 12px}h3{font-size:17px;margin:0}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:0}
 .mu{color:var(--mu);font-size:14px}.up{color:var(--up)}.dn{color:var(--dn)}.wn{color:var(--wn)}
-button{font:inherit;color:var(--tx);background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;cursor:pointer}
+button{font:inherit;font-size:15px;font-weight:600;color:var(--tx);background:var(--c2);border:1px solid var(--ln);border-radius:10px;min-height:40px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--ac)}button:active{transform:scale(.97)}
 button.p{background:var(--ac);border-color:var(--ac);color:#0b1124;font-weight:700}
+button.dg{background:none;border-color:#6b2a3a;color:var(--dn)}button.dg.arm{background:var(--dn);border-color:var(--dn);color:#0b1124}
+button.ic{width:40px;padding:0}button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
 button:disabled{opacity:.6}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-input,select,textarea{font:inherit;font-size:16px;width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:11px;margin-top:4px}
-label{display:block;font-size:13px;color:var(--mu)}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-top:12px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;max-width:100%;display:block;-webkit-appearance:none;appearance:none;min-height:44px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:11px;margin-top:4px}
+label{display:block;font-size:13px;color:var(--mu)}input[type=date]{text-align:start}input[type=date]::-webkit-date-and-time-value{text-align:start}textarea{min-height:0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-top:10px}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -31,11 +35,11 @@ label{display:block;font-size:13px;color:var(--mu)}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
-.brand{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:6px 14px 6px 6px}
-.brand img{width:32px;height:32px;border-radius:9px}.brand b{display:block;font-family:"Barlow Semi Condensed";font-size:19px;line-height:1.1}.brand span{font-size:12px;color:var(--mu)}
-#demo{margin:0 16px;background:var(--acd);border-radius:12px;padding:8px 12px;font-size:14px}
-main{max-width:720px;margin:0 auto;padding:0 16px 130px}
+.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:rgba(11,17,36,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:30px;height:30px;border-radius:8px}.brand b{display:block;font-family:"Barlow Semi Condensed";font-size:20px;line-height:1.05}.brand span{font-size:11px;color:var(--mu)}
+#demo{margin:10px 16px 0;background:var(--acd);border-radius:12px;padding:8px 12px;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 </style>
 <div id="carga" class="mu" style="text-align:center;padding:80px 16px">Cargando…</div>
 
@@ -55,21 +59,22 @@ main{max-width:720px;margin:0 auto;padding:0 16px 130px}
 </section>
 
 <div id="app" hidden>
-<header class="top"><div class="brand"><img src="icon-192.png" alt=""><div><b id="ttl">Inicio</b><span>Berand Journal</span></div></div><button id="ircta" aria-label="Tu cuenta">Cuenta</button></header>
+<header class="top"><div class="brand"><img src="icon-192.png" alt=""><div><b id="ttl">Inicio</b><span>Berand Journal</span></div></div><button id="ircta" class="ic" aria-label="Tu cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></header>
 <p id="demo" hidden>Estás viendo datos de ejemplo. Nada se guarda.</p>
 <main>
 
 <style>
 .hero{background:linear-gradient(150deg,#26317a,#141c36 70%);border-color:#3a46a0}
-.hero .n{font-size:46px;font-weight:700;line-height:1.05}
-.k{margin-top:0}.k span{font-size:13px;color:var(--mu)}.k b{display:block;font-size:28px;font-weight:700;margin-top:2px}.k small{font-size:13px;color:var(--mu)}
-#eq{display:block;width:100%;height:170px}
+.hero .n{font-size:40px;font-weight:700;line-height:1.05}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.k{margin-top:0;padding:10px 11px;border-radius:14px}.k span{display:block;font-size:12px;color:var(--mu);line-height:1.2;min-height:2.4em}.k b{display:block;font-size:22px;font-weight:700;margin-top:2px;line-height:1.15}.k small{display:block;font-size:11px;color:var(--mu);line-height:1.25}
+#eq{display:block;width:100%;height:150px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
-.cmp div{background:var(--c2);border-radius:14px;padding:12px}.cmp b{display:block;font-family:"Barlow Semi Condensed";font-size:24px}
+.cmp div{background:var(--c2);border-radius:12px;padding:10px}.cmp b{display:block;font-family:"Barlow Semi Condensed";font-size:22px}.cmp .mu{font-size:13px}
 </style>
 <section id="v-ini">
 <div class="card hero"><span class="mu" id="hlab">Resultado del mes</span><div class="n" id="hnum">$0</div><div class="mu" id="hsub"></div></div>
-<div class="g" id="kpis" style="margin-top:12px"></div>
+<div class="g3" id="kpis"></div>
 <div class="card"><h2>Curva de resultado</h2><p class="mu" style="margin:-8px 0 8px">Ganancia acumulada de tus trades cerrados</p><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg></div>
 <div class="card"><h2>¿Te paga cumplir tu plan?</h2><div id="disc"></div></div>
 <div class="card"><h2>Refuerzos</h2><div id="refz"></div></div>
@@ -77,34 +82,44 @@ main{max-width:720px;margin:0 auto;padding:0 16px 130px}
 
 <style>
 .mesbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mesbar h2{font-size:28px;white-space:nowrap;margin:0;text-transform:capitalize}.mesbar>div:last-child{display:flex;gap:6px;flex:none}
-.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.1fr);gap:5px;margin-top:12px;text-align:center}
-.cal .hd{font-size:12px;color:var(--mu);padding:4px 0}
-.cal button{min-height:58px;padding:6px 2px;border-radius:12px;border:1px solid transparent;background:none;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.cal button small{font-size:12px;font-variant-numeric:tabular-nums}
-.cal .w{background:var(--upb);color:var(--tx)}.cal .l{background:var(--dnb)}.cal .sel{border-color:var(--ac)}.cal .hoy{color:var(--ac);font-weight:700}
-.cal .wk{font-size:13px;color:var(--mu);display:flex;align-items:center;justify-content:center}
-.cal i{font-style:normal;font-size:10px;color:var(--wn)}
+.mesbar h2{font-size:26px;margin:0;text-transform:capitalize;white-space:nowrap}.mesbar>div:last-child{display:flex;gap:6px;flex:none}
+.mesbar button{min-height:36px;padding:6px 10px}
+.cal{display:grid;grid-template-columns:repeat(var(--dias,5),minmax(0,1fr)) minmax(0,1.05fr);gap:5px;margin-top:12px}
+.cal .hd{font-size:11px;color:var(--mu);text-align:center;padding:2px 0}
+.cal .d{position:relative;min-height:62px;padding:5px 6px;border-radius:10px;border:1px solid var(--ln);background:rgba(28,38,72,.45);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:start;font-weight:400;gap:0}
+.cal .d .dn{font-size:11px;color:var(--mu)}.cal .d b{font-size:14px;line-height:1.1}.cal .d em{font-style:normal;font-size:10px;color:var(--mu)}
+.cal .vac{opacity:.55}.cal .fuera{visibility:hidden}
+.cal .w{border-color:rgba(61,220,151,.55);animation:latV 2.6s ease-in-out infinite}.cal .w b{color:var(--up)}
+.cal .l{border-color:rgba(255,107,122,.6);animation:latR 2.6s ease-in-out infinite}.cal .l b{color:var(--dn)}
+@keyframes latV{0%,100%{background:rgba(61,220,151,.10);box-shadow:0 0 0 rgba(61,220,151,0)}50%{background:rgba(61,220,151,.26);box-shadow:0 0 14px rgba(61,220,151,.25)}}
+@keyframes latR{0%,100%{background:rgba(255,107,122,.10);box-shadow:0 0 0 rgba(255,107,122,0)}50%{background:rgba(255,107,122,.26);box-shadow:0 0 14px rgba(255,107,122,.25)}}
+.cal .sel{outline:2px solid var(--ac);outline-offset:1px}.cal .hoy .dn{color:var(--ac);font-weight:700}
+.cal .x{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--wn)}
+.cal .wk{min-height:62px;border:1px dashed var(--ln);border-radius:10px;padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between}
+.cal .wk span{font-size:10px;color:var(--mu)}.cal .wk b{font-size:14px}
+.cal.siete .d b,.cal.siete .wk b{font-size:12px}
+@media(max-width:380px){.cal .d b,.cal .wk b{font-size:12px}}
 </style>
 <section id="v-cal" hidden>
 <div class="card">
 <div class="mesbar"><div><h2 id="mes"></h2><span class="mu" id="mesres"></span></div><div><button id="prev" aria-label="Mes anterior">‹</button> <button id="hoyb">Hoy</button> <button id="next" aria-label="Mes siguiente">›</button></div></div>
 <div class="cal" id="grid"></div>
-<p class="mu" style="margin:10px 0 0"><i style="font-style:normal;color:var(--wn)">●</i> día con algún trade fuera de tus reglas</p>
+<p class="mu" style="margin:10px 0 0;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 14px"><span><i style="font-style:normal;color:var(--up)">■</i> día positivo</span><span><i style="font-style:normal;color:var(--dn)">■</i> día negativo</span><span><i style="font-style:normal;color:var(--wn)">●</i> algún trade fuera de tus reglas</span></p>
 </div>
 <div class="card"><h3 id="dtit" style="text-transform:capitalize"></h3><div id="dlist"></div></div>
 </section>
 
 <style>
 .tr{border-top:1px solid var(--ln)}.tr:first-child{border-top:0}
-.tr>button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:0;padding:12px 0;text-align:start}
-.ico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-family:"Barlow Semi Condensed";font-weight:700;font-size:13px}
+.tr>button{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:12px;background:none;border:0;border-radius:0;padding:10px 0;text-align:start;font-weight:400;min-height:0}.tr>button:active{transform:none}
+.ico{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-family:"Barlow Semi Condensed";font-weight:700;font-size:13px}
 .ico.c{background:#173b3b;color:#59e3c2}.ico.p{background:#3b1d3b;color:#f08ad8}
-.tr .mid{flex:1}.tr .sym{font-family:"Barlow Semi Condensed";font-weight:700;font-size:20px}
+.tr .mid{flex:1;line-height:1.3}.tr .sym{font-family:"Barlow Semi Condensed";font-weight:700;font-size:19px}.tr .mid .mu{font-size:13px}
 .chip{display:inline-block;font-size:12px;background:var(--c2);border:1px solid var(--ln);border-radius:7px;padding:1px 7px;margin-inline-start:6px;vertical-align:3px;color:var(--mu)}
-.pl{font-size:20px;font-weight:700;white-space:nowrap}
-.det{padding:0 0 14px 54px}.det .g{gap:6px 12px;font-size:14px}.det b{font-weight:600}
-.det p{margin:8px 0}
+.pl{font-size:19px;font-weight:700;white-space:nowrap}.pl small{display:block;font-size:12px;font-weight:600;text-align:end}
+.det{padding:0 0 12px 52px}.det .g{gap:4px 12px;font-size:14px}.det b{font-weight:600}
+.det p{margin:8px 0;font-size:14px}.det .acts{margin-top:10px}
+.miss{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--wn)}.miss li::before{content:'✕ ';}
 </style>
 <section id="v-tr" hidden>
 <div class="card"><label>Buscar símbolo<input id="q" placeholder="QQQ" autocomplete="off"></label>
@@ -117,46 +132,47 @@ main{max-width:720px;margin:0 auto;padding:0 16px 130px}
 .bar{height:8px;border-radius:8px;background:var(--c2);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--ac)}
 </style>
 <section id="v-plan" hidden>
-<div class="g" id="pk"></div>
+<div class="g" id="pk" style="margin-top:10px"></div>
 <div class="card"><h2>Qué regla te saltas más</h2><div id="rules"></div></div>
 <div class="card"><h2>Tu plan</h2>
 <div class="g"><label>Tamaño de cuenta $<input type="number" inputmode="decimal" min="0" id="cta"></label><label>Máximo por entrada %<input type="number" inputmode="decimal" min="1" max="100" id="max"></label></div>
 <label style="margin-top:10px">Tus reglas antes de entrar (una por línea)<textarea id="reglas" rows="5"></textarea></label>
 <p style="margin-bottom:0"><button class="p" id="gplan">Guardar plan</button> <span id="pmsg" class="mu" aria-live="polite"></span></p></div>
-<div class="card" id="cuenta"><h2>Tu cuenta</h2><p class="mu" id="quien"></p><button id="salir">Cerrar sesión</button></div>
+<div class="card" id="cuenta"><h2>Tu cuenta</h2><p class="mu" id="quien" style="margin-top:0"></p><button id="salir">Cerrar sesión</button></div>
 <div class="card"><h2>Respaldo</h2>
 <p class="mu">Copia el texto para guardar un respaldo. Para traer operaciones del prototipo, pega allí su respaldo y pulsa Importar: se suman a las tuyas.</p>
 <textarea id="bk" rows="3" aria-label="Texto de respaldo"></textarea>
-<p style="display:flex;flex-wrap:wrap;gap:8px"><button id="exp">Copiar respaldo</button><button id="imp">Importar</button><button id="wipe">Borrar todas mis operaciones</button></p>
+<div class="acts" style="margin-top:10px"><button id="exp">Copiar respaldo</button><button id="imp">Importar</button><button id="wipe" class="dg">Borrar todas mis operaciones</button></div>
 <p id="bmsg" class="mu" aria-live="polite"></p></div>
 </section>
 </main>
 
 <style>
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:520px;margin:0 auto;display:flex;gap:4px;background:rgba(20,28,54,.92);backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:24px;padding:6px}
-nav button{flex:1;border:0;background:none;color:var(--mu);font-size:13px;padding:8px 2px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:2px}
-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;max-width:480px;margin:0 auto;display:flex;gap:2px;background:rgba(20,28,54,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:20px;padding:4px}
+nav button{flex:1;border:0;background:none;color:var(--mu);font-size:11px;font-weight:600;min-height:0;padding:6px 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=page]{background:var(--acd);color:#fff}
-#fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;background:var(--ac);border:0;color:#0b1124;font-size:34px;line-height:1;box-shadow:0 8px 24px rgba(139,152,255,.35)}
+#fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:4;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:var(--ac);border:0;color:#0b1124;box-shadow:0 8px 24px rgba(139,152,255,.35)}#fab svg{width:26px;height:26px;stroke-width:2.6}
 @media(min-width:760px){#fab{right:calc(50% - 340px)}}
 </style>
 <nav id="nav" aria-label="Secciones"></nav>
-<button id="fab" aria-label="Anotar operación">+</button>
+<button id="fab" aria-label="Anotar operación"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <style>
 #ov{position:fixed;inset:0;z-index:9;background:rgba(5,8,20,.7);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);border:1px solid var(--ln);border-radius:24px 24px 0 0;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet header{display:flex;justify-content:space-between;align-items:center}
-.ck{display:flex;gap:12px;align-items:center;font-size:16px;color:var(--tx);padding:10px 0;border-bottom:1px solid var(--ln)}
-.ck input{width:22px;height:22px;margin:0;accent-color:var(--ac);flex:none}
+.ck{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--tx);padding:9px 0;border-bottom:1px solid var(--ln)}
+.ck input{width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;border-radius:6px;border:2px solid var(--mu);background:none;display:grid;place-items:center}
+.ck input:checked{background:var(--ac);border-color:var(--ac)}.ck input:checked::after{content:'';width:6px;height:11px;border:solid #0b1124;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .med{display:flex;justify-content:space-between;font-weight:600;margin-top:6px}
 .seg{display:flex;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-top:4px}
-.seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;color:var(--mu);font-weight:600}
-.seg button[aria-pressed=true]{background:var(--c2);color:var(--tx)}
+.seg button{flex:1;border:0;background:none;min-height:36px;padding:6px;border-radius:9px;color:var(--mu);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ac);color:#0b1124}#tiposeg button[data-v=PUT][aria-pressed=true]{background:#f08ad8}
 </style>
 <div id="ov" hidden>
 <form class="sheet" id="f" role="dialog" aria-modal="true" aria-labelledby="ftit">
-<header><h2 id="ftit" style="margin:0">Nueva operación</h2><button type="button" id="cerrar" aria-label="Cerrar">✕</button></header>
+<header><h2 id="ftit" style="margin:0">Nueva operación</h2><button type="button" id="cerrar" class="ic" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
 <p class="med"><span>Antes de entrar</span><span id="ntxt"></span></p>
 <div class="bar"><i id="nbar" style="width:0"></i></div>
 <div id="checks"></div>
@@ -300,22 +316,22 @@ function metr(l){const v=l.map(pl),g=v.filter(x=>x>0),p=v.filter(x=>x<0),gw=sum(
  let a=0,pk=0,dd=0;for(const x of v){a+=x;pk=Math.max(pk,a);dd=Math.min(dd,a-pk)}
  return{n:l.length,tot:sum(v),wr:l.length?g.length/l.length*100:null,pf:gl?gw/gl:(gw?Infinity:null),rr:g.length&&p.length?(gw/g.length)/(gl/p.length):null,dd}}
 const f2=x=>x==null?'—':x===Infinity?'∞':x.toFixed(2);
-function grupo(l){const m=metr(l);return m.n?`<b class="${cls(m.tot)}">${sg(m.tot)}</b><span class="mu">${m.n} trades · ${Math.round(m.wr)}% ganadores</span>`:'<b>—</b><span class="mu">sin datos</span>'}
+function grupo(l){const m=metr(l);return m.n?`<b class="${cls(m.tot)}">${sg(m.tot)}</b><span class="mu">${nt(m.n)} · ${Math.round(m.wr)}% ganadores</span>`:'<b>—</b><span class="mu">sin datos</span>'}
 
 // ---------- pantallas ----------
 function render(){inicio();cal();lista();planStats()}
 function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.startsWith(k)),mm=metr(mes),m=metr(c);
  $('hlab').textContent='Resultado de '+new Date().toLocaleDateString('es',{month:'long'});
  $('hnum').textContent=sg(mm.tot);$('hnum').className='n '+cls(mm.tot);
- $('hsub').textContent=mm.n?`${mm.n} trades cerrados · ${mes.filter(full).length} cumpliendo tu plan`:'Aún no tienes trades cerrados este mes. Toca + para anotar.';
+ $('hsub').textContent=mm.n?`${nt(mm.n)} cerrado${mm.n===1?'':'s'} · ${mes.filter(full).length} cumpliendo tu plan`:'Aún no tienes trades cerrados este mes. Toca + para anotar.';
  const box=(t,v,sub,k='')=>`<div class="card k"><span>${t}</span><b class="${k}">${v}</b><small>${sub}</small></div>`;
  const dp=c.length?Math.round(c.filter(full).length/c.length*100):null;
- $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades')+box('Factor de ganancia',f2(m.pf),'ganado ÷ perdido',m.pf==null?'':m.pf>=1?'up':'dn')+box('Promedio R:R',f2(m.rr),'ganancia media ÷ pérdida media')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn')+box('Abiertas',S.ops.filter(abierta).length,'operaciones sin cerrar');
+ $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn')+box('Abiertas',S.ops.filter(abierta).length,'sin cerrar');
  curva(c);
  const si=c.filter(full),no=c.filter(o=>!full(o)),ms=metr(si),mn=metr(no);
  $('disc').innerHTML=c.length?`<div class="cmp"><div><span class="mu">Cumpliendo todas tus reglas</span>${grupo(si)}</div><div><span class="mu">Saltándote alguna</span>${grupo(no)}</div></div><p class="mu" style="margin-bottom:0">${ms.n&&mn.n?(ms.tot>mn.tot?`Seguir tu plan te ha dado ${usd(ms.tot-mn.tot)} más.`:'Por ahora saltarte reglas no te ha costado, pero con pocos trades no se puede concluir.'):'Anota más trades para comparar.'}</p>`:'<p class="mu">Cierra algunos trades para ver la comparación.</p>';
  const r=c.filter(o=>+o.rc>0),x=sum(r.map(o=>(o.rp-o.ent)*o.cant*100-(+o.com||0))),y=sum(r.map(pl));
- $('refz').innerHTML=r.length?`<div class="cmp"><div><span class="mu">Si cerrabas al reforzar</span><b class="${cls(x)}">${sg(x)}</b></div><div><span class="mu">Lo que pasó al reforzar</span><b class="${cls(y)}">${sg(y)}</b></div></div><p class="mu" style="margin-bottom:0">${r.length} trades reforzados. Reforzar aumenta lo que puedes perder.</p>`:'<p class="mu" style="margin:0">No tienes trades reforzados cerrados.</p>'}
+ $('refz').innerHTML=r.length?`<div class="cmp"><div><span class="mu">Si cerrabas al reforzar</span><b class="${cls(x)}">${sg(x)}</b></div><div><span class="mu">Lo que pasó al reforzar</span><b class="${cls(y)}">${sg(y)}</b></div></div><p class="mu" style="margin-bottom:0">${nt(r.length)} reforzado${r.length===1?'':'s'}. Reforzar aumenta lo que puedes perder.</p>`:'<p class="mu" style="margin:0">No tienes trades reforzados cerrados.</p>'}
 const eq=$('eq');let eqData=[];
 function curva(c){let a=0;eqData=c.map(o=>({f:o.fecha,v:a+=pl(o)}));draw()}
 function draw(){const W=eq.clientWidth||320,H=170,p=[0,...eqData.map(d=>d.v)];
@@ -332,19 +348,23 @@ function draw(){const W=eq.clientWidth||320,H=170,p=[0,...eqData.map(d=>d.v)];
  <text x="${L}" y="${H-4}" fill="#8f9abf" font-size="12">${fd(d1)}</text><text x="${R}" y="${H-4}" fill="#8f9abf" font-size="12" text-anchor="end">${fd(d2)}</text>`}
 const ro=new ResizeObserver(draw);ro.observe(eq);
 
+const nt=n=>`${n} trade${n===1?'':'s'}`;
 function cal(){const y=view.getFullYear(),m=view.getMonth(),k0=`${y}-${String(m+1).padStart(2,'0')}`;
- $('mes').innerHTML=esc(view.toLocaleDateString('es',{month:'long'}))+` <span class="mu" style="font-size:18px">${y}</span>`;
- const mt=sum(cerradas().filter(o=>o.fecha.startsWith(k0)).map(pl));$('mesres').innerHTML=`Resultado del mes <b class="${cls(mt)}">${sg(mt)}</b>`;
- let h=['L','M','M','J','V','Semana'].map(d=>`<div class="hd">${d}</div>`).join('');
+ $('mes').innerHTML=esc(view.toLocaleDateString('es',{month:'long'}))+` <span class="mu" style="font-size:16px">${y}</span>`;
+ const delMes=S.ops.filter(o=>o.fecha.startsWith(k0)),mt=sum(delMes.filter(o=>!abierta(o)).map(pl));
+ $('mesres').innerHTML=`Resultado del mes <b class="${cls(mt)}">${esc(sg(Math.round(mt*100)/100))}</b>`;
+ const finde=delMes.some(o=>{const d=new Date(o.fecha+'T12:00').getDay();return d===0||d===6}),nd=finde?7:5;
+ $('grid').style.setProperty('--dias',nd);$('grid').className='cal'+(finde?' siete':'');
+ let h=['L','M','M','J','V','S','D'].slice(0,nd).concat('Sem.').map(d=>`<div class="hd">${d}</div>`).join('');
  const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7)),last=new Date(y,m+1,0);
  for(let w=new Date(start);w<=last;w.setDate(w.getDate()+7)){let wt=0,wn=0;
   for(let i=0;i<7;i++){const d=new Date(w);d.setDate(w.getDate()+i);const k=iso(d),l=S.ops.filter(o=>o.fecha===k),lc=l.filter(o=>!abierta(o)),t=sum(lc.map(pl));
    if(d.getMonth()===m){wt+=t;wn+=lc.length}
-   if(i>4)continue;
-   if(d.getMonth()!==m){h+='<span></span>';continue}
-   const c=[lc.length?(t>=0?'w':'l'):'',k===dsel?'sel':'',k===hoy()?'hoy':''].join(' ');
-   h+=`<button data-k="${k}" class="${c}" aria-label="${esc(fdate(k))}${lc.length?', '+esc(sg(t)):''}">${d.getDate()}${lc.length?`<small class="${cls(t)}">${esc(sg(Math.round(t*100)/100))}</small>`:''}${l.some(o=>!full(o))?'<i aria-hidden="true">●</i>':''}</button>`}
-  h+=`<div class="wk ${cls(wt)}">${wn?esc(sg(Math.round(wt))):'—'}</div>`}
+   if(i>=nd)continue;
+   if(d.getMonth()!==m){h+='<span class="fuera"></span>';continue}
+   const c=['d',lc.length?(t>=0?'w':'l'):(l.length?'':'vac'),k===dsel?'sel':'',k===hoy()?'hoy':''].join(' ');
+   h+=`<button data-k="${k}" class="${c}" aria-label="${esc(fdate(k))}${lc.length?', '+esc(sg(t)):''}"><span class="dn">${d.getDate()}</span>${lc.length?`<b>${esc(sg(Math.round(t)).replace('.00',''))}</b><em>${lc.length} op</em>`:l.length?'<em>abierta</em>':''}${l.some(o=>!full(o))?'<i class="x" aria-hidden="true"></i>':''}</button>`}
+  h+=`<div class="wk"><span>Semana</span>${wn?`<b class="${cls(wt)}">${esc(sg(Math.round(wt)))}</b><span>${wn} op</span>`:'<span>—</span>'}</div>`}
  $('grid').innerHTML=h;
  const dl=S.ops.filter(o=>o.fecha===dsel);$('dtit').textContent=fdate(dsel);
  $('dlist').innerHTML=dl.length?dl.map(card).join(''):'<p class="mu" style="margin:6px 0 0">Sin operaciones este día.</p>'}
@@ -353,18 +373,19 @@ $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);cal
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);cal()};
 $('hoyb').onclick=()=>{view=new Date();dsel=hoy();cal()};
 
-function card(o){const v=pl(o),op=abierto===o.id,vc=o.venc?' · '+esc(new Date(o.venc+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'})):'';
- return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(o.fecha)} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}</span></button>
+const pct=o=>{const c=costo(o);return abierta(o)||!c?null:pl(o)/c*100};
+function card(o){const v=pl(o),op=abierto===o.id,pc=pct(o),vc=o.venc?' · '+esc(new Date(o.venc+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'})):'',miss=o.reglas.filter(r=>!o.ok.includes(r));
+ return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(new Date(o.fecha+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'}))} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
  ${op?`<div class="det"><div class="g"><span>Entrada <b>$${esc(o.ent)}</b></span><span>Salida <b>${abierta(o)?'—':'$'+esc(o.sal)}</b></span><span>Invertido <b>${esc(usd(costo(o)))}</b></span><span>Comisiones <b>${o.com?'$'+esc(o.com):'—'}</b></span>${+o.rc?`<span>Refuerzo <b>${esc(o.rc)} × $${esc(o.rp)}</b></span>`:''}</div>
- ${o.reglas.filter(r=>!o.ok.includes(r)).length?`<p class="wn">Te saltaste: ${o.reglas.filter(r=>!o.ok.includes(r)).map(esc).join(', ')}</p>`:''}${o.nota?`<p class="mu">${esc(o.nota)}</p>`:''}
- <p style="display:flex;gap:8px"><button data-e="${esc(o.id)}">Editar</button><button data-d="${esc(o.id)}">${arm===o.id?'¿Seguro? Borrar':'Borrar'}</button></p></div>`:''}</div>`}
+ ${miss.length?`<ul class="miss" aria-label="Reglas que te saltaste">${miss.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}${o.nota?`<p class="mu">${esc(o.nota)}</p>`:''}
+ <div class="acts"><button data-e="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button><button data-d="${esc(o.id)}" class="dg${arm===o.id?' arm':''}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>${arm===o.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div></div>`:''}</div>`}
 async function accion(e){const b=e.target.closest('button');if(!b)return;const {x,e:ed,d}=b.dataset;
  if(x){abierto=abierto===x?null:x;arm=null;render()}
  if(ed)abrir(S.ops.find(o=>o.id===ed));
  if(d){if(arm!==d){arm=d;render();return}b.disabled=true;try{await api.borrar(d);S.ops=S.ops.filter(o=>o.id!==d);toast('Borrada')}catch(err){toast('No se pudo borrar')}arm=null;render()}}
 $('tlist').onclick=accion;$('dlist').onclick=accion;
 function lista(){const q=$('q').value.trim().toUpperCase(),l=[...S.ops].filter(o=>!q||o.sym.includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha)),t=sum(l.map(pl));
- $('trres').innerHTML=l.length?`${l.length} trades · <b class="${cls(t)}">${esc(sg(Math.round(t*100)/100))}</b>`:'';
+ $('trres').innerHTML=l.length?`${nt(l.length)} · <b class="${cls(t)}">${esc(sg(Math.round(t*100)/100))}</b>`:'';
  $('tlist').innerHTML=l.length?l.map(card).join(''):`<p class="mu" style="margin:0">${q?'No hay trades con ese símbolo.':'Aún no hay operaciones. Toca + para anotar la primera.'}</p>`}
 $('q').oninput=lista;
 
@@ -384,7 +405,7 @@ $('exp').onclick=async()=>{$('bk').value=JSON.stringify({ops:S.ops.map(({id,...o
 $('imp').onclick=async()=>{let d;try{d=JSON.parse($('bk').value);if(!Array.isArray(d.ops)||!d.ops.every(o=>o&&/^\d{4}-\d\d-\d\d$/.test(o.fecha)&&o.sym&&Array.isArray(o.ok)&&Array.isArray(o.reglas)))throw 0}catch(e){$('bmsg').textContent='Ese texto no es un respaldo válido.';return}
  const l=d.ops.filter(o=>!o.demo);if(!l.length){$('bmsg').textContent='Ese respaldo no tiene operaciones (los ejemplos no se importan).';return}
  $('bmsg').textContent='Importando…';try{const g=await api.importar(l);S.ops=S.ops.concat(g);render();$('bk').value='';$('bmsg').textContent=`Importadas ${g.length} operaciones ✓`}catch(e){$('bmsg').textContent='No se pudo importar. Revisa que los datos estén completos.'}};
-$('wipe').onclick=async e=>{const b=e.target;if(b.textContent!=='¿Seguro?'){b.textContent='¿Seguro?';return}b.textContent='Borrar todas mis operaciones';
+$('wipe').onclick=async e=>{const b=e.currentTarget;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿Seguro? Toca otra vez';return}b.classList.remove('arm');b.textContent='Borrar todas mis operaciones';
  try{await api.borrarTodo();S.ops=[];render();$('bmsg').textContent='Operaciones borradas.'}catch(err){$('bmsg').textContent='No se pudo borrar.'}};
 
 // ---------- arranque ----------
