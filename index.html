@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0b1124">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0b1124;--card:#141c36;--c2:#1c2648;--ln:#28335e;--tx:#eef1fb;--mu:#8f9abf;--ac:#8b98ff;--acd:#2a3478;--up:#3ddc97;--upb:#123f33;--dn:#ff6b7a;--dnb:#4a1c2a;--wn:#f5c451}
+:root{color-scheme:dark;--acg:139,152,255;--bg:#0b1124;--card:#141c36;--c2:#1c2648;--ln:#28335e;--tx:#eef1fb;--mu:#8f9abf;--ac:#8b98ff;--acd:#2a3478;--up:#3ddc97;--upb:#123f33;--dn:#ff6b7a;--dnb:#4a1c2a;--wn:#f5c451}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.n,.k b,.cal b,.pl{font-family:"Barlow Semi Condensed","Source Sans 3",sans-serif;font-variant-numeric:tabular-nums}
@@ -65,15 +65,25 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 
 <style>
 .hero{background:linear-gradient(150deg,#26317a,#141c36 70%);border-color:#3a46a0}
-.hero .n{font-size:40px;font-weight:700;line-height:1.05}
+.hero .n{font-size:34px;font-weight:700;line-height:1.05}.hero .n2{font-family:"Barlow Semi Condensed";font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.hrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-end}
+.per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.per div{background:rgba(11,17,36,.45);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.per span{display:block;font-size:11px;color:var(--mu)}.per b{display:block;font-family:"Barlow Semi Condensed";font-size:20px;font-variant-numeric:tabular-nums}.per small{display:block;font-size:11px;color:var(--mu);line-height:1.3}
+.k{position:relative}.inf{position:absolute;top:6px;right:6px;width:24px;height:24px;min-height:0;padding:0;border:0;background:none;color:var(--mu);font-size:13px;font-weight:700;border-radius:50%}
+.inf:hover{color:var(--ac)}
+#pop{position:fixed;z-index:12;max-width:280px;background:#26305a;border:1px solid #3a4680;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#pop b{display:block;font-size:15px;margin-bottom:2px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.k{margin-top:0;padding:10px 11px;border-radius:14px}.k span{display:block;font-size:12px;color:var(--mu);line-height:1.2;min-height:2.4em}.k b{display:block;font-size:22px;font-weight:700;margin-top:2px;line-height:1.15}.k small{display:block;font-size:11px;color:var(--mu);line-height:1.25}
+.k{margin-top:0;padding:10px 11px;border-radius:14px}.k span{display:block;padding-inline-end:20px;font-size:12px;color:var(--mu);line-height:1.2;min-height:2.4em}.k b{display:block;font-size:22px;font-weight:700;margin-top:2px;line-height:1.15}.k small{display:block;font-size:11px;color:var(--mu);line-height:1.25}
 #eq{display:block;width:100%;height:150px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 .cmp div{background:var(--c2);border-radius:12px;padding:10px}.cmp b{display:block;font-family:"Barlow Semi Condensed";font-size:22px}.cmp .mu{font-size:13px}
 </style>
 <section id="v-ini">
-<div class="card hero"><span class="mu" id="hlab">Resultado del mes</span><div class="n" id="hnum">$0</div><div class="mu" id="hsub"></div></div>
+<div class="card hero"><div class="hrow"><div><span class="mu">Saldo</span><div class="n2" id="hsal">—</div></div><div style="text-align:end"><span class="mu">Resultado total</span><div class="n" id="hnum">$0</div></div></div>
+<div class="mu" id="hsub" style="text-align:end;font-size:13px"></div>
+<div class="per" id="hper"></div></div>
 <div class="g3" id="kpis"></div>
 <div class="card"><h2>Curva de resultado</h2><p class="mu" style="margin:-8px 0 8px">Ganancia acumulada de tus trades cerrados</p><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg></div>
 <div class="card"><h2>¿Te paga cumplir tu plan?</h2><div id="disc"></div></div>
@@ -200,12 +210,48 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 <div class="g"><label>Tamaño de cuenta $<input type="number" inputmode="decimal" min="0" id="cta"></label><label>Máximo por entrada %<input type="number" inputmode="decimal" min="1" max="100" id="max"></label></div>
 <label style="margin-top:10px">Tus reglas antes de entrar (una por línea)<textarea id="reglas" rows="5"></textarea></label>
 <p style="margin-bottom:0"><button class="p" id="gplan">Guardar plan</button> <span id="pmsg" class="mu" aria-live="polite"></span></p></div>
-<div class="card" id="cuenta"><h2>Tu cuenta</h2><p class="mu" id="quien" style="margin-top:0"></p><button id="salir">Cerrar sesión</button></div>
-<div class="card"><h2>Respaldo</h2>
-<p class="mu">Copia el texto para guardar un respaldo. Para traer operaciones del prototipo, pega allí su respaldo y pulsa Importar: se suman a las tuyas.</p>
+</section>
+<section id="v-aj" hidden>
+<style>
+.acc{margin-top:10px;background:var(--card);border:1px solid var(--ln);border-radius:16px}
+.acc summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;font-weight:600;font-size:16px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .ai{width:34px;height:34px;border-radius:10px;background:var(--acd);display:grid;place-items:center;color:var(--ac)}
+.acc summary .ai svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acc summary::after{content:'';margin-inline-start:auto;width:8px;height:8px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.acc[open] summary::after{transform:rotate(-135deg)}
+.acc .in{padding:0 14px 14px;border-top:1px solid var(--ln);padding-top:12px}
+.temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.temas button{justify-content:flex-start;gap:8px;font-size:14px;min-height:44px}.temas i{width:12px;height:12px;border-radius:50%;flex:none}
+.temas button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:15px}
+.sw input{width:48px;height:28px;min-height:0;padding:0;border-radius:999px;background:var(--ln);border:0;position:relative;flex:none;cursor:pointer}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked{background:var(--ac)}.sw input:checked::after{left:23px}
+</style>
+<details class="acc" open><summary><span class="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Perfil</summary><div class="in">
+<label>Nombre visible<input id="pnom" maxlength="40" autocomplete="nickname"></label>
+<label style="margin-top:10px">Correo electrónico (solo lectura)<input id="pmail" readonly></label>
+<div class="acts" style="margin-top:10px"><button class="p" id="pgu">Guardar cambios</button></div><p id="pmsg2" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div></details>
+<details class="acc"><summary><span class="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16c1.5 0 1.5-2 .5-3s0-3 2-3H18a2 2 0 0 0 2-2"/></svg></span>Apariencia</summary><div class="in">
+<span class="mu" style="font-size:13px">Color de la app</span><div class="temas" id="temas"></div>
+<div class="sw"><span>Confeti al guardar un trade ganador</span><input type="checkbox" id="confeti" aria-label="Confeti al guardar un trade ganador"></div></div></details>
+<details class="acc"><summary><span class="ai"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Contraseña</summary><div class="in">
+<label>Contraseña actual<input type="password" id="pw0" autocomplete="current-password"></label>
+<label style="margin-top:10px">Nueva contraseña<input type="password" id="pw1" autocomplete="new-password" placeholder="Al menos 8 caracteres"></label>
+<label style="margin-top:10px">Confirmar contraseña<input type="password" id="pw2" autocomplete="new-password" placeholder="Repite la nueva contraseña"></label>
+<div class="acts" style="margin-top:10px"><button id="pwb">Actualizar contraseña</button></div><p id="pwm" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div></details>
+<details class="acc"><summary><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>Respaldo</summary><div class="in">
+<p class="mu" style="margin-top:0">Copia el texto para guardar un respaldo. Para traer operaciones del prototipo, pega allí su respaldo y pulsa Importar: se suman a las tuyas.</p>
 <textarea id="bk" rows="3" aria-label="Texto de respaldo"></textarea>
-<div class="acts" style="margin-top:10px"><button id="exp">Copiar respaldo</button><button id="imp">Importar</button><button id="wipe" class="dg">Borrar todas mis operaciones</button></div>
-<p id="bmsg" class="mu" aria-live="polite"></p></div>
+<div class="acts" style="margin-top:10px"><button id="exp">Copiar respaldo</button><button id="imp">Importar</button></div>
+<p id="bmsg" class="mu" aria-live="polite"></p></div></details>
+<details class="acc"><summary><span class="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span>Aplicación</summary><div class="in">
+<p class="mu" style="margin-top:0">Berand Journal · versión de prueba. No es asesoría financiera. Tus operaciones son privadas: solo tú puedes verlas.</p>
+<div class="acts"><button id="salir">Cerrar sesión</button></div><p class="mu" id="quien" style="margin:8px 0 0"></p></div></details>
+<details class="acc"><summary><span class="ai" style="background:var(--dnb);color:var(--dn)"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></span>Datos de la cuenta</summary><div class="in">
+<p class="mu" style="margin-top:0">Esto borra todas tus operaciones y no se puede deshacer. Haz un respaldo antes.</p>
+<div class="acts"><button id="wipe" class="dg">Borrar todas mis operaciones</button></div></div></details>
 </section>
 </main>
 
@@ -214,7 +260,7 @@ nav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bo
 nav button{flex:1;border:0;background:none;color:var(--mu);font-size:11px;font-weight:600;min-height:0;padding:6px 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=page]{background:var(--acd);color:#fff}
-#fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:4;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:var(--ac);border:0;color:#0b1124;box-shadow:0 8px 24px rgba(139,152,255,.35)}#fab svg{width:26px;height:26px;stroke-width:2.6}
+#fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:4;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:var(--ac);border:0;color:#0b1124;box-shadow:0 8px 24px rgba(var(--acg),.35)}#fab svg{width:26px;height:26px;stroke-width:2.6}
 @media(min-width:760px){#fab{right:calc(50% - 340px)}}
 </style>
 <nav id="nav" aria-label="Secciones"></nav>
@@ -318,11 +364,11 @@ let edit=null, view=new Date(), dsel=hoy(), tab='ini', arm=null, modo='entrar', 
 
 // ---------- navegación ----------
 const IC={ini:'<path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',tr:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',plan:'<path d="M9 11l2.5 2.5L16 9"/><path d="M12 21s-7.5-3.2-7.5-9.5V5.5L12 3l7.5 2.5v6C19.5 17.8 12 21 12 21z"/>'};
-const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',calc:'Calculadora',plan:'Plan'};
-function go(t){tab=t;for(const k in tabs)$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t];$('fab').hidden=t==='calc';
+const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',calc:'Calculadora',plan:'Plan'},extra={aj:'Ajustes'};
+function go(t){tab=t;for(const k in {...tabs,...extra})$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t]||extra[t];$('fab').hidden=t==='calc'||t==='aj';
  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${k==='calc'?'Calcular':v}</button>`).join('');scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
-$('ircta').onclick=()=>{go('plan');$('cuenta').scrollIntoView({block:'center'})};
+$('ircta').onclick=()=>go('aj');
 function pantalla(p){$('carga').hidden=p!=='carga';$('login').hidden=p!=='login';$('app').hidden=p!=='app'}
 
 // ---------- cuenta ----------
@@ -339,7 +385,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();if(!sb){$('lmsg').textContent='No 
 $('salir').onclick=()=>{if(demo){demo=false;$('demo').hidden=true;pantalla('login');return}sb.auth.signOut()};
 $('verdemo').onclick=()=>modoEjemplo();
 function modoEjemplo(){demo=true;S={ops:ejemplos(),cta:2000,max:10,reglas:[...REGLAS]};$('demo').hidden=false;$('quien').textContent='Modo de ejemplo.';$('salir').textContent='Salir del ejemplo';arrancar()}
-function arrancar(){plan();render();go(tab);pantalla('app')}
+function arrancar(){plan();perfil();render();go(tab==='aj'?'ini':tab);pantalla('app')}
 async function entrar(u){user=u;demo=false;$('demo').hidden=true;$('salir').textContent='Cerrar sesión';pantalla('carga');$('carga').textContent='Cargando tus operaciones…';
  try{await api.cargar();$('quien').textContent='Conectado como '+u.email;arrancar()}
  catch(e){$('carga').innerHTML='No se pudieron cargar tus datos. Revisa tu conexión y <button id="reint">Reintentar</button>';$('reint').onclick=()=>entrar(u)}}
@@ -368,7 +414,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).v
  if((+o.rc>0)!==(+o.rp>0)){$('msg').textContent='El refuerzo necesita contratos y prima.';return}
  o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);
  $('gbtn').disabled=true;$('msg').textContent='Guardando…';
- try{const g=await api.guardar(o,edit);S.ops=S.ops.filter(x=>x.id!==g.id).concat(g);cerrar();render();toast(o.ok.length===o.reglas.length?'Guardada ✓ Cumpliste tu plan':'Guardada ✓')}
+ try{const g=await api.guardar(o,edit);S.ops=S.ops.filter(x=>x.id!==g.id).concat(g);cerrar();render();toast(o.ok.length===o.reglas.length?'Guardada ✓ Cumpliste tu plan':'Guardada ✓');if(pl(g)>0)confeti()}
  catch(err){$('msg').textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'}
  finally{$('gbtn').disabled=false}};
 
@@ -384,12 +430,17 @@ function grupo(l){const m=metr(l);return m.n?`<b class="${cls(m.tot)}">${sg(m.to
 // ---------- pantallas ----------
 function render(){inicio();cal();lista();planStats()}
 function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.startsWith(k)),mm=metr(mes),m=metr(c);
- $('hlab').textContent='Resultado de '+new Date().toLocaleDateString('es',{month:'long'});
- $('hnum').textContent=sg(mm.tot);$('hnum').className='n '+cls(mm.tot);
- $('hsub').textContent=mm.n?`${nt(mm.n)} cerrado${mm.n===1?'':'s'} · ${mes.filter(full).length} cumpliendo tu plan`:'Aún no tienes trades cerrados este mes. Toca + para anotar.';
- const box=(t,v,sub,k='')=>`<div class="card k"><span>${t}</span><b class="${k}">${v}</b><small>${sub}</small></div>`;
+ const sumL=l=>sum(l.map(pl)),pctC=v=>S.cta>0?` · ${(v/S.cta*100).toFixed(1)}%`:'';
+ $('hsal').textContent=S.cta>0?usd(S.cta+m.tot):'—';$('hsal').title=S.cta>0?'':'Pon el tamaño de tu cuenta en Plan';
+ $('hnum').textContent=sg(m.tot);$('hnum').className='n '+cls(m.tot);
+ $('hsub').textContent=m.n?`${nt(m.n)} · ${m.wr.toFixed(1)}% ganado${m.pf!=null&&m.pf!==Infinity?' · FG '+f2(m.pf):''}`:(S.cta>0?'Toca + para anotar tu primer trade.':'Pon el tamaño de tu cuenta en Plan para ver tu saldo.');
+ const d0=new Date(),lun=new Date(d0);lun.setDate(d0.getDate()-((d0.getDay()+6)%7));const kl=iso(lun),kh=hoy();
+ const per=(t,l)=>{const v=sumL(l),w=l.filter(o=>pl(o)>0).length;return`<div><span>${t}</span><b class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</b><small>${nt(l.length)}${esc(pctC(v))}</small><small>${l.length?Math.round(w/l.length*100)+'% ganado':'—'}</small></div>`};
+ $('hper').innerHTML=per('Hoy',c.filter(o=>o.fecha===kh))+per('Semana',c.filter(o=>o.fecha>=kl&&o.fecha<=kh))+per('Mes',mes);
+ const box=(t,v,sub,k='',info='')=>`<div class="card k"><span>${t}</span>${info?`<button class="inf" data-it="${esc(t)}" data-i="${esc(info)}" aria-label="Qué es ${esc(t)}">ⓘ</button>`:''}<b class="${k}">${v}</b><small>${sub}</small></div>`;
+ window.boxI=box;
  const dp=c.length?Math.round(c.filter(full).length/c.length*100):null;
- $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn')+box('Abiertas',S.ops.filter(abierta).length,'sin cerrar');
+ $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn','Todo lo que ganaste dividido entre todo lo que perdiste. Más de 1 significa que ganas más de lo que pierdes.')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media','','Tu ganancia promedio dividida entre tu pérdida promedio. Un 0.5 quiere decir que cuando pierdes, pierdes el doble de lo que ganas cuando ganas.')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'','Lo más que bajó tu resultado acumulado desde su punto más alto. Mide cuánto puede doler una mala racha.')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',S.ops.filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
  curva(c);
  const si=c.filter(full),no=c.filter(o=>!full(o)),ms=metr(si),mn=metr(no);
  $('disc').innerHTML=c.length?`<div class="cmp"><div><span class="mu">Cumpliendo todas tus reglas</span>${grupo(si)}</div><div><span class="mu">Saltándote alguna</span>${grupo(no)}</div></div><p class="mu" style="margin-bottom:0">${ms.n&&mn.n?(ms.tot>mn.tot?`Seguir tu plan te ha dado ${usd(ms.tot-mn.tot)} más.`:'Por ahora saltarte reglas no te ha costado, pero con pocos trades no se puede concluir.'):'Anota más trades para comparar.'}</p>`:'<p class="mu">Cierra algunos trades para ver la comparación.</p>';
@@ -479,9 +530,9 @@ $('q').oninput=lista;
 
 function planStats(){const all=[...S.ops].sort((a,b)=>a.fecha.localeCompare(b.fecha)),k=hoy().slice(0,7),mes=all.filter(o=>o.fecha.startsWith(k));
  let racha=0;for(let i=all.length-1;i>=0&&full(all[i]);i--)racha++;
- const box=(t,v,sub,c='')=>`<div class="card k"><span>${t}</span><b class="${c}">${v}</b><small>${sub}</small></div>`;
+ const box=window.boxI||((t,v,sub,c='')=>`<div class="card k"><span>${t}</span><b class="${c}">${v}</b><small>${sub}</small></div>`);
  const dm=mes.length?Math.round(mes.filter(full).length/mes.length*100):null;
- $('pk').innerHTML=box('Racha actual',racha,racha===1?'trade seguido cumpliendo':'trades seguidos cumpliendo',racha?'up':'')+box('Disciplina del mes',dm==null?'—':dm+'%',`${mes.filter(full).length} de ${mes.length} trades`,dm==null?'':dm>=70?'up':'wn');
+ $('pk').innerHTML=box('Racha actual',racha,racha===1?'trade seguido cumpliendo':'trades seguidos cumpliendo',racha?'up':'','Cuántos trades seguidos, contando desde el último, hiciste cumpliendo todas tus reglas.')+box('Disciplina del mes',dm==null?'—':dm+'%',`${mes.filter(full).length} de ${mes.length} trades`,dm==null?'':dm>=70?'up':'wn','Porcentaje de los trades de este mes en los que cumpliste todo tu checklist.');
  const rs=S.reglas.map(r=>{const l=all.filter(o=>o.reglas.includes(r)),c=l.filter(o=>o.ok.includes(r)).length;return{r,n:l.length,p:l.length?c/l.length*100:null}}).sort((a,b)=>(a.p??101)-(b.p??101));
  $('rules').innerHTML=rs.length?rs.map(x=>`<div class="rule"><div><span>${esc(x.r)}</span><b class="${x.p==null?'':x.p>=80?'up':x.p>=50?'wn':'dn'}">${x.p==null?'—':Math.round(x.p)+'%'}</b></div><div class="bar"><i style="width:${x.p??0}%"></i></div></div>`).join('')+'<p class="mu" style="margin:12px 0 0">Porcentaje de trades en que cumpliste cada regla. La de arriba es la que más te saltas.</p>':'<p class="mu">Escribe tus reglas abajo.</p>'}
 
@@ -529,6 +580,41 @@ $('cPos').oninput=()=>{C.pos=Math.max(0,+$('cPos').value||0);guardaC();calcular(
 $('cLimpia').onclick=()=>{C.p='';C.n=1;calcular()};
 $('cAnota').onclick=()=>{abrir();if(C.p){$('ent').value=(parseInt(C.p,10)/100).toFixed(2);$('cant').value=C.n;riesgo()}};
 $('cCom').value=C.com;$('cPos').value=C.pos;calcular();
+
+
+// ---------- ayuda (ⓘ) ----------
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.inf');
+ if(!b){pop.hidden=true;return}
+ e.stopPropagation();const t=document.createElement('b');t.textContent=b.dataset.it;pop.replaceChildren(t,document.createTextNode(b.dataset.i));pop.hidden=false;
+ const r=b.getBoundingClientRect(),w=Math.min(280,innerWidth-24);pop.style.width=w+'px';
+ const x=Math.max(12,Math.min(innerWidth-w-12,r.right-w)),h=pop.offsetHeight,y=r.top-h-8>8?r.top-h-8:r.bottom+8;pop.style.left=x+'px';pop.style.top=y+'px'},true);
+addEventListener('scroll',()=>pop.hidden=true,{passive:true});
+
+// ---------- ajustes ----------
+const TEMAS={Midnight:['#8b98ff','#2a3478','139,152,255'],Aurora:['#3ddc97','#164a3a','61,220,151'],Synthwave:['#c08bff','#43286e','192,139,255'],Ember:['#ffa94d','#5a3410','255,169,77'],Velvet:['#ff7aa2','#5a2038','255,122,162'],'Deep Sea':['#5cb8ff','#173d63','92,184,255']};
+const PK='berand-prefs';let P={tema:'Midnight',confeti:true};try{Object.assign(P,JSON.parse(localStorage.getItem(PK))||{})}catch(e){}
+const guardaP=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+function aplicaTema(){const t=TEMAS[P.tema]||TEMAS.Midnight,r=document.documentElement.style;r.setProperty('--ac',t[0]);r.setProperty('--acd',t[1]);r.setProperty('--acg',t[2]);
+ $('temas').innerHTML=Object.entries(TEMAS).map(([k,v])=>`<button type="button" data-t="${k}" aria-pressed="${k===P.tema}"><i style="background:${v[0]}"></i>${k}</button>`).join('');$('confeti').checked=!!P.confeti}
+$('temas').onclick=e=>{const b=e.target.closest('button');if(b){P.tema=b.dataset.t;guardaP();aplicaTema();draw()}};
+$('confeti').onchange=()=>{P.confeti=$('confeti').checked;guardaP()};
+aplicaTema();
+function perfil(){$('pmail').value=demo?'ejemplo@berand.app':(user?.email||'');$('pnom').value=demo?'Trader de ejemplo':(user?.user_metadata?.nombre||'');
+ const n=$('pnom').value;$('ttl').dataset.n=n}
+$('pgu').onclick=async()=>{const nombre=$('pnom').value.trim().slice(0,40);if(demo){$('pmsg2').textContent='En el modo de ejemplo no se guarda.';return}
+ $('pmsg2').textContent='Guardando…';const {data,error}=await sb.auth.updateUser({data:{nombre}});if(error){$('pmsg2').textContent='No se pudo guardar.';return}user=data.user;$('pmsg2').textContent='Guardado ✓'};
+$('pwb').onclick=async()=>{const a=$('pw0').value,b=$('pw1').value,c=$('pw2').value,m=$('pwm');
+ if(demo){m.textContent='En el modo de ejemplo no hay contraseña.';return}
+ if(b.length<8){m.textContent='La nueva contraseña debe tener al menos 8 caracteres.';return}if(b!==c){m.textContent='Las contraseñas nuevas no coinciden.';return}
+ $('pwb').disabled=true;m.textContent='Comprobando…';
+ try{const r=await sb.auth.signInWithPassword({email:user.email,password:a});if(r.error){m.textContent='La contraseña actual no es correcta.';return}
+  const {error}=await sb.auth.updateUser({password:b});if(error)throw error;$('pw0').value=$('pw1').value=$('pw2').value='';m.textContent='Contraseña actualizada ✓'}
+ catch(err){m.textContent=/different from the old/i.test(String(err.message))?'La nueva contraseña debe ser distinta de la actual.':'No se pudo actualizar.'}
+ finally{$('pwb').disabled=false}};
+function confeti(){if(!P.confeti||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=['#3ddc97','#8b98ff','#f5c451','#ff7aa2','#5cb8ff'];
+ for(let i=0;i<70;i++){const e=document.createElement('i');e.style.cssText=`position:fixed;z-index:20;top:-12px;left:${Math.random()*100}vw;width:8px;height:12px;background:${cols[i%5]};border-radius:2px;pointer-events:none`;document.body.appendChild(e);
+  e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+40}px) rotate(${Math.random()*720-360}deg)`}],{duration:1400+Math.random()*1200,easing:'cubic-bezier(.2,.6,.4,1)',delay:Math.random()*250}).onfinish=()=>e.remove()}}
 
 // ---------- arranque ----------
 const vistaPrevia=/claude|anthropic/.test(location.hostname);
