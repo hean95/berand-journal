@@ -29,6 +29,21 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;max-width:100%;disp
 label{display:block;font-size:13px;color:var(--mu)}input[type=date]{text-align:start}input[type=date]::-webkit-date-and-time-value{text-align:start}textarea{min-height:0}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-top:10px}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root[data-modo=claro]{color-scheme:light;--bg:#f2f4fa;--card:#ffffff;--c2:#eef1f8;--ln:#d8ddeb;--tx:#121a33;--mu:#5b6586;--ac:#4656d6;--acd:#e2e6ff;--acg:70,86,214;--up:#0e9a60;--upb:#d6f4e6;--dn:#d4364b;--dnb:#fde1e5;--wn:#a86a10}
+[data-modo=claro] button.p,[data-modo=claro] #fab,[data-modo=claro] .chips button[aria-pressed=true],[data-modo=claro] .seg button[aria-pressed=true],[data-modo=claro] .ck input:checked::after{color:#fff;border-color:currentColor}
+[data-modo=claro] .ck input:checked::after{border-color:#fff}
+[data-modo=claro] .hero{background:linear-gradient(150deg,#dde2ff,#fff 70%);border-color:#c3cbf3}
+[data-modo=claro] .per div{background:rgba(255,255,255,.75);border-color:var(--ln)}
+[data-modo=claro] .res{background:linear-gradient(150deg,#d3f1e4,#fff 75%);border-color:#9fd9c0}
+[data-modo=claro] .res .mu[style],[data-modo=claro] .res span[style*="bfe9d8"],[data-modo=claro] .lines .st span{color:#1c6a4f!important}
+[data-modo=claro] .cal .d{background:#f7f8fc}
+[data-modo=claro] .ico.c{background:#d5f4ec;color:#0d8467}[data-modo=claro] .ico.p{background:#fbe1f4;color:#a8357f}
+[data-modo=claro] #pop{background:#fff;border-color:var(--ln);color:var(--tx)}
+[data-modo=claro] nav{background:#fff}[data-modo=claro] nav button[aria-current=page]{color:var(--ac)}
+[data-modo=claro] #dv .dvh{background:var(--bg)}
+[data-modo=claro] .nota{color:var(--mu)}
+[data-modo=claro] button.dg{border-color:#f0b3bd}
+[data-modo=claro] .modo button[aria-pressed=true]{color:var(--tx)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -256,7 +271,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <label style="margin-top:10px">Correo electrónico (solo lectura)<input id="pmail" readonly></label>
 <div class="acts" style="margin-top:10px"><button class="p" id="pgu">Guardar cambios</button></div><p id="pmsg2" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div></details>
 <details class="acc"><summary><span class="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16c1.5 0 1.5-2 .5-3s0-3 2-3H18a2 2 0 0 0 2-2"/></svg></span>Apariencia</summary><div class="in">
-<span class="mu" style="font-size:13px">Color de la app</span><div class="temas" id="temas"></div>
+<span class="mu" style="font-size:13px">Modo</span><div class="temas modo" id="temas" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
 <div class="sw"><span>Confeti al guardar un trade ganador</span><input type="checkbox" id="confeti" aria-label="Confeti al guardar un trade ganador"></div></div></details>
 <details class="acc"><summary><span class="ai"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Contraseña</summary><div class="in">
 <label>Contraseña actual<input type="password" id="pw0" autocomplete="current-password"></label>
@@ -342,7 +357,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-27a';
+const BUILD='2026-12-27b';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -660,12 +675,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('.inf');
 addEventListener('scroll',()=>pop.hidden=true,{passive:true});
 
 // ---------- ajustes ----------
-const TEMAS={Midnight:['#8b98ff','#2a3478','139,152,255'],Aurora:['#3ddc97','#164a3a','61,220,151'],Synthwave:['#c08bff','#43286e','192,139,255'],Ember:['#ffa94d','#5a3410','255,169,77'],Velvet:['#ff7aa2','#5a2038','255,122,162'],'Deep Sea':['#5cb8ff','#173d63','92,184,255']};
-const PK='berand-prefs';let P={tema:'Midnight',confeti:true};try{Object.assign(P,JSON.parse(localStorage.getItem(PK))||{})}catch(e){}
-const guardaP=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
-function aplicaTema(){const t=TEMAS[P.tema]||TEMAS.Midnight,r=document.documentElement.style;r.setProperty('--ac',t[0]);r.setProperty('--acd',t[1]);r.setProperty('--acg',t[2]);
- $('temas').innerHTML=Object.entries(TEMAS).map(([k,v])=>`<button type="button" data-t="${k}" aria-pressed="${k===P.tema}"><i style="background:${v[0]}"></i>${k}</button>`).join('');$('confeti').checked=!!P.confeti}
-$('temas').onclick=e=>{const b=e.target.closest('button');if(b){P.tema=b.dataset.t;guardaP();aplicaTema();draw()}};
+const MODOS={noche:['Nocturno','<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'],claro:['Claro','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']};
+const PK='berand-prefs';let P={modo:'noche',confeti:true};try{Object.assign(P,JSON.parse(localStorage.getItem(PK))||{})}catch(e){}
+if(!MODOS[P.modo])P.modo='noche';
+const guardaP=()=>{try{localStorage.setItem(PK,JSON.stringify({modo:P.modo,confeti:P.confeti}))}catch(e){}};
+function aplicaTema(){const r=document.documentElement;['--ac','--acd','--acg'].forEach(v=>r.style.removeProperty(v));
+ r.dataset.modo=P.modo;document.querySelector('meta[name=theme-color]').content=P.modo==='claro'?'#f2f4fa':'#0b1124';
+ $('temas').innerHTML=Object.entries(MODOS).map(([k,v])=>`<button type="button" data-t="${k}" aria-pressed="${k===P.modo}"><svg viewBox="0 0 24 24" aria-hidden="true">${v[1]}</svg>${v[0]}</button>`).join('');$('confeti').checked=!!P.confeti}
+$('temas').onclick=e=>{const b=e.target.closest('button');if(b){P.modo=b.dataset.t;guardaP();aplicaTema();draw()}};
 $('confeti').onchange=()=>{P.confeti=$('confeti').checked;guardaP()};
 aplicaTema();
 function perfil(){$('pmail').value=demo?'ejemplo@berand.app':(user?.email||'');$('pnom').value=demo?'Trader de ejemplo':(user?.user_metadata?.nombre||'');
