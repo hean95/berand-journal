@@ -35,11 +35,11 @@ label{display:block;font-size:13px;color:var(--mu)}input[type=date]{text-align:s
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:rgba(11,17,36,.6);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border-bottom:1px solid var(--ln)}
+.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--bg);border-bottom:1px solid var(--ln)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:30px;height:30px;border-radius:8px}.hsel{display:block;color:var(--mu)}.hsel select{width:auto;min-height:0;padding:0 16px 0 0;margin:0;border:0;background:none;color:var(--ac);font-size:12px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 6px) 55%,calc(100% - 2px) 55%;background-size:4px 4px;background-repeat:no-repeat;cursor:pointer}.brand b{display:block;font-family:"Barlow Semi Condensed";font-size:20px;line-height:1.05}.brand span{font-size:11px;color:var(--mu)}
 #demo{margin:10px 16px 0;background:var(--acd);border-radius:12px;padding:8px 12px;font-size:14px}
-main{max-width:720px;margin:0 auto;padding:0 16px 120px}
+main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-inset-bottom))}
 </style>
 <div id="carga" class="mu" style="text-align:center;padding:80px 16px">Cargando…</div>
 
@@ -278,11 +278,11 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 </main>
 
 <style>
-nav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;max-width:480px;margin:0 auto;display:flex;gap:2px;background:rgba(20,28,54,.55);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);border:1px solid var(--ln);border-radius:20px;padding:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:2px;background:#0d1430;border-top:1px solid var(--ln);padding:6px max(8px,calc((100% - 520px)/2)) calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;border:0;background:none;color:var(--mu);font-size:11px;font-weight:600;min-height:0;padding:6px 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=page]{background:var(--acd);color:#fff}
-#fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:4;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:var(--ac);border:0;color:#0b1124;box-shadow:0 8px 24px rgba(var(--acg),.35)}#fab svg{width:26px;height:26px;stroke-width:2.6}
+#fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:4;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:var(--ac);border:0;color:#0b1124;box-shadow:0 8px 24px rgba(var(--acg),.35)}#fab svg{width:26px;height:26px;stroke-width:2.6}
 @media(min-width:760px){#fab{right:calc(50% - 340px)}}
 </style>
 <nav id="nav" aria-label="Secciones"></nav>
