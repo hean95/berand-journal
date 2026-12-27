@@ -117,9 +117,24 @@ main{max-width:720px;margin:0 auto;padding:0 16px 120px}
 .tr .mid{flex:1;line-height:1.3}.tr .sym{font-family:"Barlow Semi Condensed";font-weight:700;font-size:19px}.tr .mid .mu{font-size:13px}
 .chip{display:inline-block;font-size:12px;background:var(--c2);border:1px solid var(--ln);border-radius:7px;padding:1px 7px;margin-inline-start:6px;vertical-align:3px;color:var(--mu)}
 .pl{font-size:19px;font-weight:700;white-space:nowrap}.pl small{display:block;font-size:12px;font-weight:600;text-align:end}
-.det{padding:0 0 12px 52px}.det .g{gap:4px 12px;font-size:14px}.det b{font-weight:600}
-.det p{margin:8px 0;font-size:14px}.det .acts{margin-top:10px}
-.miss{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--wn)}.miss li::before{content:'✕ ';}
+.det{border-top:1px solid var(--ln);padding:12px 0 14px}
+.io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.io div{background:var(--c2);border-radius:12px;padding:9px 11px}.io span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+.io b{display:block;font-family:"Barlow Semi Condensed";font-size:22px;font-variant-numeric:tabular-nums}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}.tag.b{background:var(--upb);color:var(--up)}.tag.s{background:var(--dnb);color:var(--dn)}
+.det .acts{margin-top:10px}.det .acts button{flex:1}
+.nota{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px;color:var(--mu);background:none;border:0;padding:4px 0;min-height:0;text-align:start;justify-content:flex-start;font-weight:400;width:100%}
+.nota svg{flex:none;margin-top:2px}
+#dv{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+#dv .dvh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 0 8px;background:rgba(11,17,36,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#dv .dvh h2{margin:0;font-size:20px}
+.dvw{max-width:640px;margin:0 auto}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--ln);font-size:15px}.kv div:first-child{border-top:0}
+.kv b{font-variant-numeric:tabular-nums}.kv .tot{font-weight:700;font-size:16px}
+.sec{display:flex;align-items:center;gap:8px;margin:0 0 6px}.sec h3{font-size:17px}
+.rl{list-style:none;margin:0;padding:0}.rl li{display:flex;gap:8px;padding:6px 0;font-size:15px;border-top:1px solid var(--ln)}.rl li:first-child{border-top:0}
+.rl .ok{color:var(--up)}.rl .no{color:var(--dn)}
+.bigpl{font-family:"Barlow Semi Condensed";font-size:40px;font-weight:700;line-height:1}
 </style>
 <section id="v-tr" hidden>
 <div class="card"><label>Buscar símbolo<input id="q" placeholder="QQQ" autocomplete="off"></label>
@@ -249,6 +264,7 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 </div>
 </div>
 
+<div id="dv" hidden role="dialog" aria-modal="true" aria-labelledby="dvt"><div class="dvw"><div class="dvh"><button id="dvx" class="ic" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="dvt">Operación</h2></div><div id="dvc"></div></div></div>
 <div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));z-index:10;background:var(--tx);color:var(--bg);border-radius:12px;padding:10px 16px;font-weight:600" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -421,12 +437,37 @@ $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);cal
 $('hoyb').onclick=()=>{view=new Date();dsel=hoy();cal()};
 
 const pct=o=>{const c=costo(o);return abierta(o)||!c?null:pl(o)/c*100};
-function card(o){const v=pl(o),op=abierto===o.id,pc=pct(o),vc=o.venc?' · '+esc(new Date(o.venc+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'})):'',miss=o.reglas.filter(r=>!o.ok.includes(r));
- return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(new Date(o.fecha+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'}))} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
- ${op?`<div class="det"><div class="g"><span>Entrada <b>$${esc(o.ent)}</b></span><span>Salida <b>${abierta(o)?'—':'$'+esc(o.sal)}</b></span><span>Invertido <b>${esc(usd(costo(o)))}</b></span><span>Comisiones <b>${o.com?'$'+esc(o.com):'—'}</b></span>${+o.rc?`<span>Refuerzo <b>${esc(o.rc)} × $${esc(o.rp)}</b></span>`:''}</div>
- ${miss.length?`<ul class="miss" aria-label="Reglas que te saltaste">${miss.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}${o.nota?`<p class="mu">${esc(o.nota)}</p>`:''}
- <div class="acts"><button data-e="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button><button data-d="${esc(o.id)}" class="dg${arm===o.id?' arm':''}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>${arm===o.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div></div>`:''}</div>`}
-async function accion(e){const b=e.target.closest('button');if(!b)return;const {x,e:ed,d}=b.dataset;
+const dfecha=k=>new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'});
+const prima=v=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3});
+function card(o){const v=pl(o),op=abierto===o.id,pc=pct(o),vc=o.venc?' · '+esc(dfecha(o.venc)):'';
+ return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(dfecha(o.fecha))} · ${esc(o.cant)} contrato${+o.cant>1?'s':''} · reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
+ ${op?`<div class="det"><div class="io"><div><span>Entrada <i class="tag b">Compra</i></span><b>${esc(prima(o.ent))}</b></div><div><span>Salida <i class="tag s">Venta</i></span><b>${abierta(o)?'—':esc(prima(o.sal))}</b></div></div>
+ <div class="acts"><button class="p" data-v="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ver detalles</button><button data-e="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button></div>
+ <button class="nota" data-v="${esc(o.id)}" data-n="1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>${o.nota?esc(o.nota.length>90?o.nota.slice(0,90)+'…':o.nota):'Agregar comentario'}</span></button></div>`:''}</div>`}
+let dvId=null;
+function detalle(id,foco){const o=S.ops.find(x=>x.id===id);if(!o)return;dvId=id;
+ const v=pl(o),pc=pct(o),n=+o.cant,rc=+o.rc||0,pag=n*o.ent*100,pagR=rc*(+o.rp||0)*100,rec=abierta(o)?0:(n+rc)*o.sal*100,com=+o.com||0;
+ const dias=o.venc?Math.round((new Date(o.venc+'T12:00')-new Date(o.fecha+'T12:00'))/864e5):null;
+ const K=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
+ $('dvt').textContent=`${o.sym} ${o.strike} ${o.tipo}`;
+ $('dvc').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:12px"><span class="ico ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span style="flex:1"><span class="sym" style="font-family:'Barlow Semi Condensed';font-weight:700;font-size:22px">${esc(o.sym)}</span> <span class="chip">${esc(o.strike)}${o.venc?' · vence '+esc(dfecha(o.venc)):''}</span><br><span class="mu">${esc(fdate(o.fecha))}</span></span><span style="text-align:end"><span class="bigpl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}</span>${pc==null?'':`<br><b class="${cls(v)}">${pc>0?'+':''}${pc.toFixed(1)}%</b>`}</span></div>
+ <div class="card"><div class="sec"><h3>Entrada</h3><i class="tag b">Compra</i></div><div class="kv">${K('Total pagado',esc(u2(pag+pagR)),'tot')}${K('Prima por unidad',esc(prima(o.ent)))}${K('Prima por contrato',esc(u2(o.ent*100)))}${K('Contratos',n)}${rc?K('Refuerzo',`${rc} × ${esc(prima(o.rp))} = ${esc(u2(pagR))}`):''}</div></div>
+ <div class="card"><div class="sec"><h3>Salida</h3><i class="tag s">Venta</i></div>${abierta(o)?'<p class="mu" style="margin:0">Todavía abierta. Edítala para poner la prima de salida cuando la cierres.</p>':`<div class="kv">${K('Total recibido',esc(u2(rec)),'tot')}${K('Prima por unidad',esc(prima(o.sal)))}${K('Prima por contrato',esc(u2(o.sal*100)))}${K('Contratos',n+rc)}</div>`}</div>
+ <div class="card"><div class="sec"><h3>Resultado</h3></div><div class="kv">${abierta(o)?K('Resultado','Abierta'):K('Recibido − pagado',esc(sg(Math.round((rec-pag-pagR)*100)/100)))+K('Comisiones',com?'−'+esc(u2(com)):'—')+K('Resultado neto',`<span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span>`,'tot')}${K('Días al vencimiento al entrar',dias==null?'—':dias===0?'0 (mismo día)':dias)}</div></div>
+ <div class="card"><div class="sec"><h3>Tu checklist</h3><span class="mu">${o.ok.length} de ${o.reglas.length}</span></div>${o.reglas.length?`<ul class="rl">${o.reglas.map(r=>o.ok.includes(r)?`<li><span class="ok">✓</span>${esc(r)}</li>`:`<li><span class="no">✕</span>${esc(r)}</li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Sin reglas en esta operación.</p>'}</div>
+ <div class="card"><div class="sec"><h3>Comentario privado</h3></div><textarea id="dvn" rows="4" maxlength="2000" placeholder="¿Por qué entraste y qué aprendiste de esta operación?">${esc(o.nota)}</textarea><button class="p" id="dvg" style="width:100%;margin-top:10px">Guardar comentario</button><p id="dvm" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div>
+ <div class="acts" style="margin-top:12px"><button data-e="${esc(o.id)}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar operación</button><button data-d="${esc(o.id)}" class="dg${arm===o.id?' arm':''}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>${arm===o.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div>`;
+ $('dv').hidden=false;document.body.style.overflow='hidden';
+ if(foco)setTimeout(()=>$('dvn').focus(),60);else $('dv').scrollTop=0}
+function cerrarDv(){$('dv').hidden=true;dvId=null;arm=null;document.body.style.overflow=''}
+$('dvx').onclick=cerrarDv;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dv').hidden&&$('ov').hidden)cerrarDv()});
+$('dvc').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='dvg'){const o=S.ops.find(x=>x.id===dvId),nota=$('dvn').value.trim();b.disabled=true;$('dvm').textContent='Guardando…';
+  try{const g=await api.guardar({...o,nota},o.id);S.ops=S.ops.map(x=>x.id===g.id?g:x);render();$('dvm').textContent='Comentario guardado ✓'}catch(err){$('dvm').textContent='No se pudo guardar. Revisa tu conexión.'}b.disabled=false;return}
+ if(b.dataset.e){cerrarDv();abrir(S.ops.find(o=>o.id===b.dataset.e));return}
+ if(b.dataset.d){const d=b.dataset.d;if(arm!==d){arm=d;detalle(d);return}b.disabled=true;try{await api.borrar(d);S.ops=S.ops.filter(o=>o.id!==d);cerrarDv();render();toast('Borrada')}catch(err){toast('No se pudo borrar')}}};
+async function accion(e){const b=e.target.closest('button');if(!b)return;const {x,e:ed,d,v:vid,n:nfoco}=b.dataset;if(vid){detalle(vid,!!nfoco);return}
  if(x){abierto=abierto===x?null:x;arm=null;render()}
  if(ed)abrir(S.ops.find(o=>o.id===ed));
  if(d){if(arm!==d){arm=d;render();return}b.disabled=true;try{await api.borrar(d);S.ops=S.ops.filter(o=>o.id!==d);toast('Borrada')}catch(err){toast('No se pudo borrar')}arm=null;render()}}
