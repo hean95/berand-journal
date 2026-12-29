@@ -428,7 +428,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28s';
+const BUILD='2026-12-28t';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -585,7 +585,7 @@ function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.
  const vie=new Date(lun);vie.setDate(lun.getDate()+4);const kv=iso(vie),dias={};
  c.filter(o=>o.fecha>=kl&&o.fecha<=kv).forEach(o=>dias[o.fecha]=(dias[o.fecha]||0)+pl(o));
  const peor=Object.entries(dias).filter(([,v])=>v<0).sort((x,y)=>x[1]-y[1])[0];
- const boxD=peor?`<button type="button" class="card k kd" data-dia="${esc(peor[0])}" aria-label="Ver ${esc(fdate(peor[0]))} en el calendario"><span>Peor día · ${esc(new Date(peor[0]+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric'}))}</span><b class="dn">${esc(usd(Math.round(peor[1]*100)/100))}</b></button>`:box('Peor día','—','','','El día con peor resultado de esta semana (lunes a viernes). Se reinicia cada lunes. Si no tienes días negativos, sale vacío.');
+ const boxD=peor?`<button type="button" class="card k kd" data-dia="${esc(peor[0])}" aria-label="Ver ${esc(fdate(peor[0]))} en el calendario"><span>Día más bajo · ${esc(new Date(peor[0]+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric'}))}</span><b class="dn">${esc(usd(Math.round(peor[1]*100)/100))}</b></button>`:box('Día más bajo','—','','','El día con peor resultado de esta semana (lunes a viernes). Se reinicia cada lunes. Si no tienes días negativos, sale vacío.');
  $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Trades ganadores',gan,'','up','Cuántos trades cerraste en positivo, sin importar el monto.')+box('Trades perdedores',per2,'',per2?'dn':'','Cuántos trades cerraste en negativo, sin importar el monto.')+boxD+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',V().filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
  curva(c);
 }
