@@ -330,6 +330,9 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 @media(min-width:760px){#fab{right:calc(50% - 340px)}}
 </style>
 <style>
+#tlist,#dlist{padding:4px 12px}.tr>button{padding:7px 0!important;gap:10px!important}.tr .sym{font-size:17px!important}.tr .mid{line-height:1.2!important}.tr .mid .mu{font-size:12px!important}.tr .pl{font-size:16px!important}.tr .pl small{font-size:11px!important}.tp{font-size:10px!important;padding:0 5px!important;vertical-align:2px!important}.chip{font-size:12px!important}.rbar{width:3px!important}
+</style>
+<style>
 /* ---- identidad Berand: componentes ---- */
 .top{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:0}
 .brand{display:block}.brand h1{margin:0;font-size:26px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
@@ -425,7 +428,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28m';
+const BUILD='2026-12-28o';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -446,8 +449,8 @@ const s=v=>v==null?'':String(v);
 const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)};
 
 // ---------- datos: Supabase o modo ejemplo ----------
-const deFila=r=>({id:r.id,creado:r.created_at||'',hora:r.hora?String(r.hora).slice(0,5):'',plan:r.plan_id||null,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
-const aFila=o=>({plan_id:o.plan||null,hora:o.hora||null,fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
+const deFila=r=>({id:r.id,creado:r.created_at||'',hora:r.hora?String(r.hora).slice(0,5):'',fcierre:r.fecha_cierre||'',hcierre:r.hora_cierre?String(r.hora_cierre).slice(0,5):'',tarifas:r.tarifas==null?null:+r.tarifas,ejec:Array.isArray(r.ejecuciones)?r.ejecuciones:[],plan:r.plan_id||null,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
+const aFila=o=>({plan_id:o.plan||null,hora:o.hora||null,fecha_cierre:o.fcierre||null,hora_cierre:o.hcierre||null,tarifas:o.tarifas==null||o.tarifas===''?null:+o.tarifas,ejecuciones:Array.isArray(o.ejec)?o.ejec.slice(0,200):[],fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
 const dePlan=r=>({id:r.id,nombre:r.nombre,cta:+r.cuenta||0,max:+r.max_riesgo||10,mref:r.max_refuerzo==null?10:+r.max_refuerzo,mper:+r.max_perdida||25});
 const aPlan=p=>({nombre:String(p.nombre).slice(0,40)||'Plan',cuenta:p.cta,max_riesgo:p.max,max_refuerzo:p.mref,max_perdida:p.mper});
 const api={
@@ -550,7 +553,7 @@ $('ov').onclick=e=>{if(e.target===$('ov'))cerrar()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)cerrar()});
 $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).value.trim());o.sym=o.sym.toUpperCase();
  if((+o.rc>0)!==(+o.rp>0)){$('msg').textContent='El refuerzo necesita contratos y prima.';return}
- o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);o.plan=$('fplan').value||null;o.hora=edit?(S.ops.find(x=>x.id===edit)?.hora||''):'';
+ o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);o.plan=$('fplan').value||null;{const pv=edit?S.ops.find(x=>x.id===edit)||{}:{};o.hora=pv.hora||'';o.fcierre=pv.fcierre||'';o.hcierre=pv.hcierre||'';o.tarifas=pv.tarifas??null;o.ejec=pv.ejec||[]}
  $('gbtn').disabled=true;$('msg').textContent='Guardando…';
  try{const g=await api.guardar(o,edit);S.ops=S.ops.filter(x=>x.id!==g.id).concat(g);cerrar();render();toast(o.ok.length===o.reglas.length?'Guardada ✓ Cumpliste tu plan':'Guardada ✓');if(pl(g)>0)confeti()}
  catch(err){$('msg').textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'}
@@ -653,7 +656,11 @@ function detalle(id,foco){const o=S.ops.find(x=>x.id===id);if(!o)return;dvId=id;
  <div class="card"><div class="sec"><h3>Entrada</h3><i class="tag b">Compra</i></div><div class="kv">${K('Total pagado',esc(u2(pag+pagR)),'tot')}${K('Prima por unidad',esc(prima(o.ent)))}${K('Contratos',n)}${rc?K('Refuerzo',`${rc} × ${esc(prima(o.rp))} = ${esc(u2(pagR))}`):''}</div></div>
  <div class="card"><div class="sec"><h3>Salida</h3><i class="tag s">Venta</i></div>${abierta(o)?'<p class="mu" style="margin:0">Todavía abierta. Edítala para poner la prima de salida cuando la cierres.</p>':`<div class="kv">${K('Total recibido',esc(u2(rec)),'tot')}${K('Prima por unidad',esc(prima(o.sal)))}${K('Contratos',n+rc)}</div>`}</div>
  <div class="card"><div class="sec"><h3>Resultado</h3></div><div class="kv">${abierta(o)?K('Resultado','Abierta'):K('Recibido − pagado',esc(sg(Math.round((rec-pag-pagR)*100)/100)))+K('Comisiones',com?'−'+esc(u2(com)):'—')+K('Resultado neto',`<span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span>`,'tot')}${!abierta(o)&&pc!=null&&pc<0?K('Tu pérdida máxima (−'+(planDe(o.plan)?.mper??S.mper)+'%)',pc< -(planDe(o.plan)?.mper??S.mper)?'<span class="dn">La pasaste</span>':'<span class="up">Dentro</span>'):''}${K('Días al vencimiento al entrar',dias==null?'—':dias===0?'0 (mismo día)':dias)}</div></div>
- <details class="card dd"><summary class="sec"><h3>Tu checklist</h3><span class="mu">${o.ok.length} de ${o.reglas.length}${full(o)?' ✓':''}</span></summary>${o.reglas.length?`<ul class="rl">${o.reglas.map(r=>o.ok.includes(r)?`<li><span class="ok">✓</span>${esc(r)}</li>`:`<li><span class="no">✕</span>${esc(r)}</li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Sin reglas en esta operación.</p>'}</details>
+ ${(()=>{const fh=(f,h)=>f?esc(new Date(f+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}))+(h?' · '+esc(new Date('2000-01-01T'+h).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})):''):'—';
+  const comT=+o.com||0,tar=o.tarifas;const inst=`${o.sym} ${o.venc?(([y,m,d])=>`${d} ${'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[+m-1]} ${y.slice(2)}`)(o.venc.split('-')):''} ${o.strike} ${o.tipo}`;
+  return `<details class="card dd"><summary class="sec"><h3>Datos de la operación</h3><span class="mu">${o.hora?esc(new Date('2000-01-01T'+o.hora).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})):''}</span></summary><div class="kv">${K('Instrumento',esc(inst))}${K('Multiplicador','×100')}${tar!=null?K('Comisiones',esc(u2(comT-tar)))+K('Tarifas',esc(u2(tar))):K('Comisiones y cargos',comT?esc(u2(comT)):'—')}${K('Apertura',fh(o.fecha,o.hora))}${K('Cierre',abierta(o)?'Abierta':fh(o.fcierre||'',o.hcierre||''))}${pc==null?'':K('Rendimiento sobre lo invertido',`<span class="${cls(v)}">${pc>0?'+':''}${pc.toFixed(1)}%</span>`)}</div></details>`+
+  ((o.ejec||[]).some(e=>e.orden)?`<details class="card dd"><summary class="sec"><h3>Órdenes y ejecuciones</h3><span class="mu">${o.ejec.length}</span></summary>${['compra','venta','vencio'].map(l=>{const L=o.ejec.filter(e=>e.lado===l);return L.length?`<p class="mu" style="margin:6px 0 2px;font-weight:600">${l==='compra'?'Entrada':l==='venta'?'Salida':'Vencimiento'}</p><div class="kv">${L.map(e=>`<div><span>Orden ${esc(e.orden||'—')}<br><span class="mu" style="font-size:12px">${esc(String(e.cant))} × ${esc(prima(e.precio))}${e.hora?' · '+esc(new Date('2000-01-01T'+e.hora).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})):''}</span></span><b>${esc(u2(e.cant*e.precio*100))}</b></div>`).join('')}</div>`:''}).join('')}</details>`:'')})()}
+ ${o.reglas.length?`<details class="card dd"><summary class="sec"><h3>Tu checklist</h3><span class="mu">${o.ok.length} de ${o.reglas.length}${full(o)?' ✓':''}</span></summary>${o.reglas.length?`<ul class="rl">${o.reglas.map(r=>o.ok.includes(r)?`<li><span class="ok">✓</span>${esc(r)}</li>`:`<li><span class="no">✕</span>${esc(r)}</li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Sin reglas en esta operación.</p>'}</details>`:''}
  <details class="card dd" id="dvcm"><summary class="sec"><h3>Comentario</h3><span class="mu">${o.nota?esc(o.nota.length>28?o.nota.slice(0,28)+'…':o.nota):'Agregar'}</span></summary><textarea id="dvn" rows="4" maxlength="2000" placeholder="¿Por qué entraste y qué aprendiste de esta operación?">${esc(o.nota)}</textarea><button class="p" id="dvg" style="width:100%;margin-top:10px">Guardar comentario</button><p id="dvm" class="mu" aria-live="polite" style="margin:6px 0 0"></p></details>
  <div class="acts" style="margin-top:12px"><button data-e="${esc(o.id)}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar operación</button><button data-d="${esc(o.id)}" class="dg${arm===o.id?' arm':''}" style="flex:1"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>${arm===o.id?'¿Seguro? Toca otra vez':'Eliminar trade'}</button></div>`;
  $('dv').hidden=false;document.body.style.overflow='hidden';
@@ -808,7 +815,7 @@ function leerTOS(F,hi){const H=F[hi].map(x=>x.trim().toLowerCase()),ix=n=>H.inde
   const yy=dm[3].length===2?'20'+dm[3]:dm[3];let hh=dm[4]?+dm[4]%12+(/p/i.test(dm[6])?12:0):null;
   mov.push({sym:m[3].toUpperCase(),venc:`20${m[6]}-${p2(MES[m[5].toUpperCase()]||1)}-${p2(m[4])}`,strike:String(+m[7]),pc:m[8].toUpperCase(),t:bot?'B':'S',
    f:`${yy}-${p2(dm[1])}-${p2(dm[2])}`,h:hh==null?'':`${p2(hh)}:${dm[5]}`,grp:(r[iR]||'').trim()||(r[iD]||''),q:Math.abs(q),p:+m[9],
-   fee:Math.abs(dinero(r[iM]))+Math.abs(dinero(r[iC])),n:-n})});
+   fee:Math.abs(dinero(r[iM]))+Math.abs(dinero(r[iC])),tar:Math.abs(dinero(r[iM])),ref:(r[iR]||'').trim(),n:-n})});
  return{mov,omit,cortos}}
 function leerHistorial(txt){const F=csvFilas(txt);if(!F.length)throw new Error('vacío');
  const hi=F.findIndex(r=>r.map(x=>x.trim().toLowerCase()).includes('description')&&r.map(x=>x.trim().toLowerCase()).includes('date'));
@@ -818,17 +825,19 @@ function leerHistorial(txt){const F=csvFilas(txt);if(!F.length)throw new Error('
  const base=x=>[x.sym,x.strike,x.pc].join('|'),key=x=>base(x)+'|'+x.venc;
  const pos={},trades=[];
  for(const x of mov){let k=key(x),P=pos[k];
-  if(x.t==='B'){if(!P){P=pos[k]={buys:[],sells:[],qb:0,qs:0,fee:0}}
+  if(x.t==='B'){if(!P){P=pos[k]={buys:[],sells:[],qb:0,qs:0,fee:0,tar:0,raw:[]}}P.raw.push(x);P.tar+=x.tar||0;
    const ult=P.buys[P.buys.length-1];
    if(ult&&!P.sells.length&&(ult.grp===x.grp||(ult.f===x.f&&ult.h&&ult.h===x.h))){ult.p=(ult.p*ult.q+x.p*x.q)/(ult.q+x.q);ult.q+=x.q}else P.buys.push({...x});
    P.qb+=x.q;P.fee+=x.fee}
   else{if(!P){const k2=Object.keys(pos).find(z=>z.startsWith(base(x)+'|'));if(k2){k=k2;P=pos[k2]}}
-   if(!P)continue;const q=x.t==='X'?P.qb-P.qs:x.q;P.sells.push({...x,q,p:x.t==='X'?0:x.p});P.qs+=q;P.fee+=x.fee;
+   if(!P)continue;const q=x.t==='X'?P.qb-P.qs:x.q;P.sells.push({...x,q,p:x.t==='X'?0:x.p});P.raw.push({...x,q,p:x.t==='X'?0:x.p});P.tar+=x.tar||0;P.qs+=q;P.fee+=x.fee;
    if(P.qs>=P.qb-1e-9){trades.push(P);delete pos[k]}}}
  Object.values(pos).forEach(P=>trades.push(P));
  const ops=trades.map(P=>{const b0=P.buys[0],rest=P.buys.slice(1),rq=rest.reduce((a,b)=>a+b.q,0),rp=rq?rest.reduce((a,b)=>a+b.q*b.p,0)/rq:null,
   cerr=P.qs>=P.qb-1e-9&&P.sells.length,sal=cerr?P.sells.reduce((a,b)=>a+b.q*b.p,0)/P.qs:null,r4=v=>String(Math.round(v*10000)/10000);
-  return{fecha:b0.f,hora:b0.h||'',sym:b0.sym,tipo:b0.pc,strike:b0.strike,venc:b0.venc,cant:String(b0.q),ent:r4(b0.p),sal:sal==null?'':r4(sal),
+  const sl=P.sells[P.sells.length-1],conRef=P.raw.some(e=>e.ref);
+  return{fecha:b0.f,hora:b0.h||'',fcierre:cerr?sl.f:'',hcierre:cerr?(sl.h||''):'',tarifas:conRef?Math.round(P.tar*100)/100:null,
+   ejec:conRef?P.raw.map(e=>({lado:e.t==='B'?'compra':e.t==='X'?'vencio':'venta',orden:e.ref||'',cant:e.q,precio:e.p,fecha:e.f,hora:e.h||''})):[],sym:b0.sym,tipo:b0.pc,strike:b0.strike,venc:b0.venc,cant:String(b0.q),ent:r4(b0.p),sal:sal==null?'':r4(sal),
    com:String(Math.round(P.fee*100)/100),rc:rq?String(rq):'',rp:rp==null?'':r4(rp),nota:'Importado de Schwab',reglas:[],ok:[]}});
  return{ops,omit:r.omit,cortos:r.cortos}}
 const claveOp=o=>[o.sym,+o.strike,o.tipo,o.fecha,+o.ent,+o.cant].join('|');
@@ -836,10 +845,10 @@ let IMP=null;
 function procesar(txt){const v=$('impv');v.hidden=false;
  try{const r=leerHistorial(txt),ex=new Map(S.ops.map(o=>[claveOp(o),o]));
   const nuevos=[],act=[];let rep=0;
-  r.ops.forEach(o=>{const e=ex.get(claveOp(o));if(!e)nuevos.push(o);else if(abierta(e)&&!abierta(o))act.push({...e,sal:o.sal,com:o.com,rc:o.rc,rp:o.rp,hora:e.hora||o.hora});else if(!e.hora&&o.hora)act.push({...e,hora:o.hora});else rep++});
+  r.ops.forEach(o=>{const e=ex.get(claveOp(o));if(!e)nuevos.push(o);else if(abierta(e)&&!abierta(o))act.push({...e,sal:o.sal,com:o.com,rc:o.rc,rp:o.rp,hora:e.hora||o.hora});else if((!e.hora&&o.hora)||(!(e.ejec||[]).length&&o.ejec.length)||(!e.hcierre&&o.hcierre))act.push({...e,hora:e.hora||o.hora,fcierre:e.fcierre||o.fcierre,hcierre:e.hcierre||o.hcierre,tarifas:e.tarifas??o.tarifas,ejec:(e.ejec||[]).length?e.ejec:o.ejec});else rep++});
   IMP={nuevos,act};const ab=nuevos.filter(abierta).length;
   if(!nuevos.length&&!act.length){v.innerHTML=`<p>No hay operaciones nuevas en este archivo${rep?` (${rep} ya estaban)`:''}.</p><button id="impx">Cerrar</button>`;return}
-  v.innerHTML=`<p><b>${nuevos.length} operaciones nuevas</b>${ab?` (${ab} abierta${ab>1?'s':''})`:''}${act.length?`, ${act.length} que se actualizan (cierre u hora)`:''}${rep?`, ${rep} que ya tenías`:''}.</p>
+  v.innerHTML=`<p><b>${nuevos.length} operaciones nuevas</b>${ab?` (${ab} abierta${ab>1?'s':''})`:''}${act.length?`, ${act.length} que se actualizan con más datos`:''}${rep?`, ${rep} que ya tenías`:''}.</p>
   <p class="mu">Se ignoraron las filas que no son opciones, como transferencias o dividendos${r.cortos?`, y ${r.cortos} de ventas en corto, que aún no se pueden importar`:''}.</p>
   <label>Guardar en el plan<select id="impp">${S.planes.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></label>
   <div class="acts" style="margin-top:10px"><button class="p" id="impok" style="flex:1">Importar</button><button id="impx">Cancelar</button></div><p class="mu" id="impm" style="margin:8px 0 0"></p>`;
