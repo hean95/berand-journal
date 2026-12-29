@@ -102,12 +102,34 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 .cmp div{background:var(--c2);border-radius:12px;padding:10px}.cmp b{display:block;font-family:"Barlow Semi Condensed";font-size:22px}.cmp .mu{font-size:13px}
 </style>
+<style>
+/* Inicio compacto: todo en una pantalla */
+#v-ini .card{margin-top:8px}
+#v-ini .hero{padding:12px 14px}
+#v-ini .hero .n{font-size:32px}
+#v-ini .hl{font-size:12px}
+#v-ini .sal b{font-size:18px}
+#v-ini .hsub{margin-top:4px;padding:2px 9px;font-size:12px}
+#v-ini .per{margin-top:10px;padding-top:8px}
+#v-ini .per b{font-size:17px}#v-ini .per small{font-size:11px;line-height:1.25}
+#v-ini .g3{margin-top:8px;gap:6px}
+#v-ini .k{padding:8px 9px 7px;border-radius:14px}
+#v-ini .k b{font-size:19px;padding-inline-end:16px}
+#v-ini .k span{font-size:11.5px;line-height:1.2}
+#v-ini .k small{display:none}
+#v-ini .k::after{left:9px;right:9px}
+#v-ini .inf{top:4px;right:3px}
+#v-ini .eqc{padding:10px 12px 8px}
+#v-ini .eqc h2{margin:0 0 4px;font-size:16px}
+#v-ini .eqc>p.mu{display:none}
+#eq{height:clamp(150px,calc(100svh - 560px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),260px)}
+</style>
 <section id="v-ini">
 <div class="card hero"><div class="hrow"><div><span class="hl">Resultado total</span><div class="n" id="hnum">$0</div></div><div class="sal"><span class="hl">Saldo</span><b id="hsal">—</b></div></div>
 <div class="hsub" id="hsub"></div>
 <div class="per" id="hper"></div></div>
 <div class="g3" id="kpis"></div>
-<div class="card eqc"><h2>Curva de resultado</h2><p class="mu" style="margin:-8px 0 8px">Toca o desliza sobre la línea para ver cada trade</p><div class="eqw"><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg><div id="eqt" class="eqt" hidden></div></div></div>
+<div class="card eqc"><h2>Curva de resultado <span class="mu" style="font-family:inherit;font-weight:400;font-size:12px;margin-inline-start:auto">toca la línea</span></h2><p class="mu" style="margin:-8px 0 8px">Toca o desliza sobre la línea para ver cada trade</p><div class="eqw"><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg><div id="eqt" class="eqt" hidden></div></div></div>
 </section>
 
 <style>
@@ -403,7 +425,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28i';
+const BUILD='2026-12-28j';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -562,7 +584,7 @@ function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.
 const eq=$('eq');let eqData=[];
 let eqG=null;
 function curva(c){let a=0;eqData=c.map(o=>({f:o.fecha,v:a+=pl(o),o}));$('eqt').hidden=true;draw()}
-function draw(){const W=eq.clientWidth||320,H=240,p=[0,...eqData.map(d=>d.v)];
+function draw(){const W=eq.clientWidth||320,H=eq.clientHeight||200,p=[0,...eqData.map(d=>d.v)];
  if(eqData.length<1){eqG=null;eq.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#8f9abf" text-anchor="middle" font-size="14">Sin trades cerrados todavía</text>`;return}
  const mn=Math.min(0,...p),mx=Math.max(0,...p),L=8,R=W-52,T=12,B=H-24,X=i=>L+i/(p.length-1||1)*(R-L),Y=v=>mx===mn?(T+B)/2:B-(v-mn)/(mx-mn)*(B-T);
  eqG={X,Y,p,T,B};
@@ -581,7 +603,7 @@ function marcar(cx){if(!eqG)return;const r=eq.getBoundingClientRect(),x=(cx-r.le
  const d=eqData[i-1],o=d.o,v=pl(o),px=X(i),py=Y(p[i]);
  const m=eq.querySelector('#eqm');m.setAttribute('visibility','visible');eq.querySelector('#eqv').setAttribute('x1',px);eq.querySelector('#eqv').setAttribute('x2',px);
  const c=eq.querySelector('#eqd');c.setAttribute('cx',px);c.setAttribute('cy',py);
- const t=$('eqt'),hora=o.creado?new Date(o.creado).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'';
+ const t=$('eqt'),hora=o.creado&&o.nota!=='Importado de Schwab'?new Date(o.creado).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'';
  t.innerHTML=`<span class="mu">Acumulado</span><b class="${cls(d.v)}">${esc(sg(Math.round(d.v*100)/100))}</b><span>${esc(o.sym)} ${esc(o.strike)} ${esc(o.tipo)} · <span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span></span><br><span class="mu">${esc(new Date(o.fecha+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}))}${hora?' · '+esc(hora):''}</span>`;
  t.hidden=false;const sx=r.width/eq.viewBox.baseVal.width,left=px*sx,w=t.offsetWidth;t.style.left=Math.max(0,Math.min(r.width-w,left-w/2))+'px';t.style.top=(py*sx>90?0:(eqG.B*sx-t.offsetHeight))+'px'}
 eq.addEventListener('pointerdown',e=>marcar(e.clientX));eq.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)marcar(e.clientX)});
