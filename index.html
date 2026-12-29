@@ -425,7 +425,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28j';
+const BUILD='2026-12-28k';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -520,7 +520,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();if(!sb){$('lmsg').textContent='No 
 $('salir').onclick=()=>{if(demo){demo=false;$('demo').hidden=true;pantalla('login');return}sb.auth.signOut()};
 $('verdemo').onclick=()=>modoEjemplo();
 function modoEjemplo(){demo=true;S={ops:ejemplos(),planes:[{id:'p1',nombre:'Principal',cta:2000,max:10,mref:10,mper:25},{id:'p2',nombre:'Cuenta pequeña',cta:500,max:20,mref:10,mper:30}],act:'todos',pe:null,cta:0,max:10,mref:10,mper:25,reglas:[...REGLAS]};$('demo').hidden=false;$('quien').textContent='Modo de ejemplo.';$('salir').textContent='Salir del ejemplo';arrancar()}
-function arrancar(){try{const a=localStorage.getItem(AK);if(a)S.act=a}catch(e){}syncAct();plan();perfil();render();go(tab==='aj'?'ini':tab);pantalla('app')}
+function arrancar(){setTimeout(bloqueo,50);try{const a=localStorage.getItem(AK);if(a)S.act=a}catch(e){}syncAct();plan();perfil();render();go(tab==='aj'?'ini':tab);pantalla('app')}
 async function entrar(u){user=u;demo=false;$('demo').hidden=true;$('salir').textContent='Cerrar sesión';pantalla('carga');$('carga').textContent='Cargando tus operaciones…';
  try{await api.cargar();$('quien').textContent='Conectado como '+u.email;arrancar()}
  catch(e){$('carga').innerHTML='No se pudieron cargar tus datos. Revisa tu conexión y <button id="reint">Reintentar</button>';$('reint').onclick=()=>entrar(u)}}
@@ -831,11 +831,12 @@ $('impv').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   catch(err){b.disabled=false;$('impm').textContent='No se pudo importar. Revisa tu conexión e inténtalo otra vez.'}}};
 // ---------- calculadora fija (sin scroll) ----------
 let fija=false;
-function bloqueo(){fija=false;document.documentElement.classList.remove('fija');if(tab!=='calc'||$('app').hidden)return;
- scrollTo(0,0);const a=$('cAnota').getBoundingClientRect().bottom,n=$('nav').getBoundingClientRect().top;
+const FIJAS={calc:'#cAnota',ini:'#v-ini .eqc'};
+function bloqueo(){fija=false;document.documentElement.classList.remove('fija');if(!FIJAS[tab]||$('app').hidden)return;
+ scrollTo(0,0);const el=document.querySelector(FIJAS[tab]);if(!el)return;const a=el.getBoundingClientRect().bottom,n=$('nav').getBoundingClientRect().top;
  if(a<=n-4){fija=true;document.documentElement.classList.add('fija')}}
 document.addEventListener('touchmove',e=>{if(fija&&!e.target.closest('#ov,#dv,#pop'))e.preventDefault()},{passive:false});
-addEventListener('resize',()=>{if(tab==='calc')bloqueo()});
+addEventListener('resize',()=>{if(FIJAS[tab])bloqueo()});
 // ---------- aviso de versión nueva ----------
 async function revisaVersion(){if(location.protocol!=='https:'||/claude|anthropic/.test(location.hostname))return;
  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('upd').hidden=false}catch(e){}}
