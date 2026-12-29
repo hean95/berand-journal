@@ -431,7 +431,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-29c';
+const BUILD='2026-12-29d';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -659,7 +659,7 @@ const pct=o=>{const c=costo(o);return abierta(o)||!c?null:pl(o)/c*100};
 const dfecha=k=>new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'});
 const prima=v=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3});
 const hhmm=o=>{const h=o.hora||(o.creado&&o.nota!=='Importado de Schwab'?new Date(o.creado).toTimeString().slice(0,5):'');return h?new Date('2000-01-01T'+h).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):''};
-function card(o){const v=pl(o),op=abierto===o.id,pc=pct(o),hr=hhmm(o),vc=' · '+esc(dfecha(o.fecha))+(hr?' · '+esc(hr):'')+(o.venc&&o.venc!==o.fecha?' · vence '+esc(dfecha(o.venc)):'');
+function card(o){const v=pl(o),op=abierto===o.id,pc=pct(o),hr=hhmm(o),hs=o.hcierre&&!abierta(o)?new Date('2000-01-01T'+o.hcierre).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'',vc=' · '+esc(dfecha(o.fecha))+(hr||hs?' · '+esc(hr||'?')+(hs?' → '+esc(hs):''):'')+(o.venc&&o.venc!==o.fecha?' · vence '+esc(dfecha(o.venc)):'');
  return `<div class="tr"><button data-x="${esc(o.id)}" aria-expanded="${op}"><span class="rbar ${abierta(o)?'o':v>0?'w':v<0?'l':'o'}" aria-hidden="true"></span><span class="mid"><span class="sym">${esc(o.sym)}</span><span class="tp ${o.tipo==='PUT'?'p':'c'}">${esc(o.tipo)}</span><span class="chip">${esc(o.strike)}${vc}</span><br><span class="mu">${esc(o.cant)} contrato${+o.cant>1?'s':''} · ${o.reglas.length?`reglas ${o.ok.length}/${o.reglas.length}${full(o)?' ✓':''}`:'importado'}${S.act==='todos'&&S.planes.length>1?' · '+esc(planDe(o.plan)?.nombre||'sin plan'):''}</span></span><span class="pl ${cls(v)}">${abierta(o)?'Abierta':esc(sg(Math.round(v*100)/100))}${pc==null?'':`<small>${pc>0?'+':''}${pc.toFixed(1)}%</small>`}</span></button>
  ${op?`<div class="det"><div class="io"><div><span>Entrada <i class="tag b">Compra</i></span><b>${esc(prima(o.ent))}</b></div><div><span>Salida <i class="tag s">Venta</i></span><b>${abierta(o)?'—':esc(prima(o.sal))}</b></div></div>
  <div class="acts"><button class="p" data-v="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Detalles</button><button data-e="${esc(o.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button><button data-d="${esc(o.id)}" class="dg${arm===o.id?' arm':''}"${arm===o.id?'':' aria-label="Eliminar trade"'}><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>${arm===o.id?'¿Seguro?':'Eliminar'}</button></div>
