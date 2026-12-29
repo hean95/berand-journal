@@ -288,19 +288,19 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 .msym button{min-height:34px;padding:4px 12px;font-size:14px;font-weight:700;border-radius:999px}
 .msym button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b0e17}
 [data-modo=claro] .msym button[aria-pressed=true]{color:#fff}
-.mbus{display:flex;gap:6px;margin-top:8px}.mbus input::placeholder{text-transform:none}#mtape{min-height:46px}#mcal{min-height:460px}#mnews{min-height:520px}.mbus input{min-height:38px;padding:7px 10px;font-size:16px;text-transform:uppercase}.mbus button{min-height:38px}
+.mbus{display:flex;gap:6px;margin-top:8px}.mbus input::placeholder{text-transform:none}#mtape{min-height:72px}#mcal{min-height:460px}.mbus input{min-height:38px;padding:7px 10px;font-size:16px;text-transform:uppercase}.mbus button{min-height:38px}
 .mint{min-height:34px;padding:4px 10px;font-size:14px;border-radius:999px;gap:4px}
 .mint svg{width:14px;height:14px;transition:transform .2s}.mint[aria-expanded=true] svg{transform:rotate(180deg)}
 #mints{margin-top:8px}#mints button{min-height:32px;padding:3px 11px;font-size:13px;border-radius:999px}
 #mints button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b0e17}[data-modo=claro] #mints button[aria-pressed=true]{color:#fff}
-.tvb{border-radius:12px;overflow:hidden;margin-top:8px}
+.tvb{border-radius:4px;overflow:visible;margin-top:8px}
 #mchart{height:min(56svh,420px)}
 .mseg{display:flex;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:8px}
 .mseg button{flex:1;border:0;background:none;min-height:34px;font-size:14px;color:var(--mu)}
 .mseg button[aria-pressed=true]{background:var(--c2);color:var(--tx)}
 .tvc{color:var(--mu);font-size:14px;text-align:center;padding:24px 8px}
 </style>
-<div class="card" style="padding:3px 0"><div class="tvb" id="mtape" style="margin:0"></div></div>
+<div class="card" style="padding:8px"><div class="tvb" id="mtape" style="margin:0"></div></div>
 <div class="card">
 <div class="mtop"><div class="chips msym" id="msym"></div><button type="button" class="mint" id="mintb" aria-expanded="false" aria-controls="mints"><span id="mintv">5m</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <div class="chips" id="mints" hidden></div>
@@ -308,9 +308,8 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <div class="tvb" id="mchart"><div class="tvc">Cargando gráfico…</div></div>
 </div>
 <div class="card">
-<div class="mseg"><button type="button" data-v="mcal" aria-pressed="true">Calendario económico</button><button type="button" data-v="mnews" aria-pressed="false">Noticias</button></div>
+<h2 style="margin:2px 2px 8px">Calendario económico</h2>
 <div class="tvb" id="mcal" style="margin:0"><div class="tvc">Cargando calendario…</div></div>
-<div class="tvb" id="mnews" style="margin:0" hidden><div class="tvc">Cargando noticias…</div></div>
 <p class="mu" style="font-size:12px;margin:8px 2px 0">Datos de TradingView. Pueden tener algo de retraso.</p>
 </div>
 </section>
@@ -464,7 +463,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28x';
+const BUILD='2026-12-28y';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -948,17 +947,14 @@ function merGrafico(){merChips();const d=oscuro();
  tvw('mchart','advanced-chart',{autosize:true,symbol:M.sym,interval:M.iv,timezone:'America/New_York',theme:d?'dark':'light',style:'1',locale:'es',
   backgroundColor:d?'rgba(20,24,38,1)':'rgba(255,255,255,1)',gridColor:d?'rgba(38,44,65,0.6)':'rgba(216,221,235,0.6)',hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:false,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'})}
 function mercado(){const d=oscuro()?'dark':'light';if(merModo===d)return;merModo=d;
- tvw('mtape','ticker-tape',{symbols:[...MSYM,['NVDA','NASDAQ:NVDA'],['TSLA','NASDAQ:TSLA'],['VIX','TVC:VIX']].map(([t,v])=>({proName:v,title:t})),showSymbolLogo:true,isTransparent:false,displayMode:'adaptive',colorTheme:d,locale:'es'});
+ tvw('mtape','tickers',{symbols:[...MSYM,['VIX','TVC:VIX']].map(([t,v])=>({proName:v,title:t})),isTransparent:false,showSymbolLogo:false,colorTheme:d,locale:'es'});
  merGrafico();
  tvw('mcal','events',{colorTheme:d,isTransparent:false,width:'100%',height:460,locale:'es',importanceFilter:'0,1',countryFilter:'us'});
- if(merNews||!$('mnews').hidden){merNews=true;tvw('mnews','timeline',{feedMode:'all_symbols',isTransparent:false,displayMode:'regular',width:'100%',height:520,colorTheme:d,locale:'es'})}}
+}
 $('msym').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==M.sym){M.sym=b.dataset.v;guardaM();merGrafico()}};
 $('mintb').onclick=()=>{const o=$('mints').hidden;$('mints').hidden=!o;$('mintb').setAttribute('aria-expanded',o)};
 $('mints').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('mints').hidden=true;$('mintb').setAttribute('aria-expanded','false');if(b.dataset.v!==M.iv){M.iv=b.dataset.v;guardaM();merGrafico()}};
 $('mbus').onsubmit=e=>{e.preventDefault();const q=$('mq').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z0-9.:!_-]{1,20}$/.test(q))return;M.sym=q;guardaM();$('mq').value='';$('mq').blur();merGrafico()};
-document.querySelector('.mseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of document.querySelectorAll('.mseg button'))x.setAttribute('aria-pressed',x===b);
- $('mcal').hidden=b.dataset.v!=='mcal';$('mnews').hidden=b.dataset.v!=='mnews';
- if(b.dataset.v==='mnews'&&!merNews){merNews=true;tvw('mnews','timeline',{feedMode:'all_symbols',isTransparent:false,displayMode:'regular',width:'100%',height:520,colorTheme:oscuro()?'dark':'light',locale:'es'})}};
 // ---------- aviso de versión nueva ----------
 async function revisaVersion(){if(location.protocol!=='https:'||/claude|anthropic/.test(location.hostname))return;
  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('upd').hidden=false}catch(e){}}
