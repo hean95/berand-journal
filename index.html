@@ -312,11 +312,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <form class="mbus" id="mbus"><input id="mq" placeholder="Buscar empresa: AAPL, NVDA…" autocomplete="off" autocapitalize="characters" maxlength="20" aria-label="Buscar símbolo"><button class="p">Ver</button></form>
 <div class="tvb" id="mchart"><div class="tvc">Cargando gráfico…</div></div>
 </div>
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 8px"><h2 style="margin:0;white-space:nowrap">Calendario</h2><div class="chips" id="cfil"><button type="button" data-v="todos" aria-pressed="true">Todos</button><button type="button" data-v="alto" aria-pressed="false">Alto impacto</button></div></div>
-<div id="mcal"><div class="tvc">Cargando calendario…</div></div>
-<p class="mu" style="font-size:12px;margin:8px 2px 0">Gráfico y precios: TradingView (pueden tener retraso). Calendario: eventos de EE. UU. de esta semana, en tu hora local.</p>
-</div>
+<p class="mu" style="font-size:12px;margin:8px 2px 0">Gráfico y precios de TradingView. Pueden tener algo de retraso.</p>
 </section>
 <section id="v-aj" hidden>
 <style>
@@ -468,7 +464,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28z';
+const BUILD='2026-12-29a';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -951,35 +947,16 @@ function merChips(){const n=MSYM.some(([,v])=>v===M.sym)?'':M.sym.split(':').pop
 function merGrafico(){merChips();const d=oscuro();
  tvw('mchart','advanced-chart',{autosize:true,symbol:M.sym,interval:M.iv,timezone:'America/New_York',theme:d?'dark':'light',style:'1',locale:'es',
   backgroundColor:d?'rgba(20,24,38,1)':'rgba(255,255,255,1)',gridColor:d?'rgba(38,44,65,0.6)':'rgba(216,221,235,0.6)',hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:false,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'})}
-function mercado(){const d=oscuro()?'dark':'light';if(merModo===d){calendario();return}merModo=d;
+function mercado(){const d=oscuro()?'dark':'light';if(merModo===d)return;merModo=d;
  tvw('mtape','ticker-tape',{symbols:[...MSYM,['VIX','TVC:VIX'],['NVDA','NASDAQ:NVDA'],['TSLA','NASDAQ:TSLA'],['AAPL','NASDAQ:AAPL']].map(([t,v])=>({proName:v,title:t})),showSymbolLogo:true,isTransparent:false,displayMode:'regular',colorTheme:d,locale:'es'});
  merGrafico();
- calendario();
+
 }
 $('msym').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==M.sym){M.sym=b.dataset.v;guardaM();merGrafico()}};
 $('mintb').onclick=()=>{const o=$('mints').hidden;$('mints').hidden=!o;$('mintb').setAttribute('aria-expanded',o)};
 $('mints').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('mints').hidden=true;$('mintb').setAttribute('aria-expanded','false');if(b.dataset.v!==M.iv){M.iv=b.dataset.v;guardaM();merGrafico()}};
 $('mbus').onsubmit=e=>{e.preventDefault();const q=$('mq').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z0-9.:!_-]{1,20}$/.test(q))return;M.sym=q;guardaM();$('mq').value='';$('mq').blur();merGrafico()};
 
-// ---------- calendario económico propio ----------
-const TRAD=[[/^Non-Farm Employment Change/i,'Nóminas no agrícolas'],[/^Unemployment Rate/i,'Tasa de desempleo'],[/^Unemployment Claims/i,'Solicitudes de desempleo'],[/^Core CPI m\/m/i,'IPC subyacente m/m'],[/^CPI m\/m/i,'IPC m/m'],[/^CPI y\/y/i,'IPC a/a'],[/^Core PPI m\/m/i,'IPP subyacente m/m'],[/^PPI m\/m/i,'IPP m/m'],[/^Core PCE Price Index m\/m/i,'PCE subyacente m/m'],[/^Federal Funds Rate/i,'Tasa de la Fed'],[/^FOMC Statement/i,'Comunicado del FOMC'],[/^FOMC Press Conference/i,'Conferencia de la Fed'],[/^FOMC Meeting Minutes/i,'Minutas del FOMC'],[/^Fed Chair (\w+) Speaks/i,'Habla el presidente de la Fed ($1)'],[/^Retail Sales m\/m/i,'Ventas minoristas m/m'],[/^Core Retail Sales m\/m/i,'Ventas minoristas subyacentes m/m'],[/^Advance GDP q\/q/i,'PIB adelantado t/t'],[/GDP q\/q/i,'PIB t/t'],[/^ISM Manufacturing PMI/i,'PMI manufacturero ISM'],[/^ISM Services PMI/i,'PMI de servicios ISM'],[/^JOLTS Job Openings/i,'Vacantes JOLTS'],[/^ADP Non-Farm Employment Change/i,'Empleo ADP'],[/^Average Hourly Earnings m\/m/i,'Salario por hora m/m'],[/^Prelim UoM Consumer Sentiment/i,'Confianza del consumidor (Michigan)'],[/^CB Consumer Confidence/i,'Confianza del consumidor (CB)'],[/^Existing Home Sales/i,'Ventas de casas usadas'],[/^New Home Sales/i,'Ventas de casas nuevas'],[/^Crude Oil Inventories/i,'Inventarios de petróleo'],[/^Durable Goods Orders m\/m/i,'Pedidos de bienes duraderos m/m'],[/^Bank Holiday/i,'Feriado bancario']];
-const trad=t=>{for(const[r,v]of TRAD)if(r.test(t))return t.replace(r,v);return t};
-let CAL=null,calT=0,calF='todos';
-async function calendario(){const box=$('mcal');
- if(demo||!sb){CAL=[{t:'Unemployment Claims',d:hoy()+'T08:30:00-05:00',i:'medio',f:'225K',p:'221K'},{t:'CB Consumer Confidence',d:hoy()+'T10:00:00-05:00',i:'alto',f:'98.5',p:'97.2'},{t:'Crude Oil Inventories',d:hoy()+'T10:30:00-05:00',i:'medio',f:'-1.2M',p:'0.9M'}];pintaCal('Ejemplo: al iniciar sesión verás los eventos reales de la semana.');return}
- if(CAL&&Date.now()-calT<15*60*1000){pintaCal();return}
- try{const {data,error}=await sb.functions.invoke('calendario',{method:'GET'});if(error||!data||data.error)throw error||new Error('x');CAL=Array.isArray(data.eventos)?data.eventos:[];calT=Date.now();pintaCal(data.viejo?'Mostrando la última versión guardada.':'')}
- catch(e){box.innerHTML='<p class="tvc">No se pudo cargar el calendario. Revisa tu conexión e inténtalo otra vez.</p>'}}
-function pintaCal(nota=''){const box=$('mcal');const ahora=Date.now();
- const l=(CAL||[]).filter(e=>calF==='todos'||e.i==='alto').map(e=>({...e,ms:new Date(e.d).getTime()})).filter(e=>!isNaN(e.ms)).sort((a,b)=>a.ms-b.ms);
- if(!l.length){box.innerHTML=`<p class="tvc">No hay eventos ${calF==='alto'?'de alto impacto ':''}esta semana.</p>`;return}
- const prox=l.find(e=>e.ms>=ahora-5*60*1000);let h='',dia='';
- for(const e of l){const d=new Date(e.ms),k=iso(d);
-  if(k!==dia){dia=k;h+=`<p class="cdia">${esc(d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'}))}${k===hoy()?' · hoy':''}</p>`}
-  const extra=[e.f?'Pron. '+e.f:'',e.p?'Ant. '+e.p:''].filter(Boolean).join(' · ');
-  h+=`<div class="cev ${e===prox?'prox':e.ms<ahora?'pas':''}"><span class="hr">${esc(d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}))}</span><i class="${e.i==='alto'?'alto':''}" title="Impacto ${esc(e.i)}"></i><span>${esc(trad(e.t))}${e===prox?'<span class="pill">Próximo</span>':''}${extra?`<small>${esc(extra)}</small>`:''}</span></div>`}
- box.innerHTML=(nota?`<p class="mu" style="font-size:12px;margin:0 2px 6px">${esc(nota)}</p>`:'')+h}
-$('cfil').onclick=e=>{const b=e.target.closest('button');if(!b)return;calF=b.dataset.v;for(const x of $('cfil').children)x.setAttribute('aria-pressed',x===b);pintaCal()};
 // ---------- aviso de versión nueva ----------
 async function revisaVersion(){if(location.protocol!=='https:'||/claude|anthropic/.test(location.hostname))return;
  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('upd').hidden=false}catch(e){}}
