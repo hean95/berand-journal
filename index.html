@@ -428,7 +428,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28u';
+const BUILD='2026-12-28v';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -617,7 +617,8 @@ function draw(){const W=eq.clientWidth||320,H=eq.clientHeight||200;
  eq.innerHTML=`${grid}<line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#5a6385" stroke-dasharray="3 3"/>${cand}
  <line x1="${L}" x2="${R}" y1="${ly}" y2="${ly}" stroke="${lc}" stroke-dasharray="2 3" opacity=".6"/><rect x="${R+2}" y="${ly-9}" width="${W-R-2}" height="18" rx="3" fill="${lc}"/><text x="${W-4}" y="${ly+4}" fill="#0b0e17" font-size="11" font-weight="700" text-anchor="end">${esc(usd(Math.round(last.c),0))}</text>${xl}
  <g id="eqm" visibility="hidden"><rect id="eqv" y="${T}" height="${B-T}" fill="rgba(132,146,255,.12)"/></g>`}
-function marcar(cx){if(!eqG)return;const r=eq.getBoundingClientRect(),sx=eq.viewBox.baseVal.width/r.width,x=(cx-r.left)*sx,{X,Y,slot}=eqG;
+let eqT;function ocultarEq(){clearTimeout(eqT);$('eqt').hidden=true;eq.querySelector('#eqm')?.setAttribute('visibility','hidden')}
+function marcar(cx){if(!eqG)return;clearTimeout(eqT);eqT=setTimeout(ocultarEq,4000);const r=eq.getBoundingClientRect(),sx=eq.viewBox.baseVal.width/r.width,x=(cx-r.left)*sx,{X,Y,slot}=eqG;
  const i=Math.max(0,Math.min(eqData.length-1,Math.floor((x-X(0)+slot/2)/slot))),d=eqData[i];
  const m=eq.querySelector('#eqm');m.setAttribute('visibility','visible');const v=eq.querySelector('#eqv');v.setAttribute('x',X(i)-slot/2);v.setAttribute('width',slot);
  const t=$('eqt');t.innerHTML=`<span class="mu">${esc(new Date(d.f+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}))} · ${nt(d.n)}</span><b class="${cls(d.d)}">${esc(sg(Math.round(d.d*100)/100))}</b><span class="mu">Ap ${esc(usd(Math.round(d.o),0))} · Máx ${esc(usd(Math.round(d.h),0))} · Mín ${esc(usd(Math.round(d.l),0))} · Cie ${esc(usd(Math.round(d.c),0))}</span>`;
@@ -691,7 +692,7 @@ async function accion(e){const b=e.target.closest('button');if(!b)return;const {
  if(x){abierto=abierto===x?null:x;arm=null;render()}
  if(ed)abrir(S.ops.find(o=>o.id===ed));
  if(d){if(arm!==d){arm=d;render();return}b.disabled=true;try{await api.borrar(d);S.ops=S.ops.filter(o=>o.id!==d);toast('Trade eliminado')}catch(err){toast('No se pudo borrar')}arm=null;render()}}
-$('kpis').addEventListener('click',e=>{const b=e.target.closest('[data-dia]');if(!b||e.target.closest('.inf'))return;const d=b.dataset.dia;dsel=d;view=new Date(d+'T12:00');go('cal');setTimeout(()=>$('dtit').scrollIntoView({block:'start',behavior:'smooth'}),60)});
+$('kpis').addEventListener('click',e=>{const b=e.target.closest('[data-dia]');if(!b||e.target.closest('.inf'))return;const d=b.dataset.dia;dsel=d;view=new Date(d+'T12:00');cal();go('cal');setTimeout(()=>$('dtit').scrollIntoView({block:'start',behavior:'smooth'}),60)});
 $('tlist').onclick=accion;$('dlist').onclick=accion;
 function lista(){const q=$('q').value.trim().toUpperCase(),l=[...V()].filter(o=>!q||o.sym.includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha)),t=sum(l.map(pl));
  $('trres').innerHTML=l.length?`${nt(l.length)} · <b class="${cls(t)}">${esc(sg(Math.round(t*100)/100))}</b>`:'';
@@ -767,8 +768,10 @@ calcular();
 
 // ---------- ayuda (ⓘ) ----------
 const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+let popT;document.addEventListener('pointerdown',e=>{if(!e.target.closest('.inf')&&!e.target.closest('#pop'))pop.hidden=true;if(!e.target.closest('#eq'))ocultarEq()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.inf');
  if(!b){pop.hidden=true;return}
+ clearTimeout(popT);popT=setTimeout(()=>pop.hidden=true,5000);
  e.stopPropagation();const t=document.createElement('b');t.textContent=b.dataset.it;pop.replaceChildren(t,document.createTextNode(b.dataset.i));pop.hidden=false;
  const r=b.getBoundingClientRect(),w=Math.min(280,innerWidth-24);pop.style.width=w+'px';
  const x=Math.max(12,Math.min(innerWidth-w-12,r.right-w)),h=pop.offsetHeight,y=r.top-h-8>8?r.top-h-8:r.bottom+8;pop.style.left=x+'px';pop.style.top=y+'px'},true);
