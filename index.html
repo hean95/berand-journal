@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--acg:132,146,255;--bg:#0b0e17;--card:#141826;--c2:#1c2132;--ln:#262c41;--tx:#edf0f8;--mu:#8b93ad;--ac:#8492ff;--acd:#252c5c;--up:#34d399;--upb:#0f3a2c;--dn:#fb7185;--dnb:#45192a;--wn:#fbbf24}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.impb span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--tx);background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:7px 12px;cursor:pointer;min-height:38px}.impb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#impv{margin-top:10px;background:var(--c2);border-radius:12px;padding:12px}#impv p{margin:0 0 8px;font-size:14px}html,body,button,a,input,select,textarea,label,summary{touch-action:manipulation}html.fija,html.fija body{overflow:hidden;overscroll-behavior:none;height:100%}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.impb span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--tx);background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:7px 12px;cursor:pointer;min-height:38px}.impb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button.impb2{font-size:14px;min-height:38px;padding:7px 12px}#impv textarea{font-size:13px;margin:6px 0 8px}#impv{margin-top:10px;background:var(--c2);border-radius:12px;padding:12px}#impv p{margin:0 0 8px;font-size:14px}html,body,button,a,input,select,textarea,label,summary{touch-action:manipulation}html.fija,html.fija body{overflow:hidden;overscroll-behavior:none;height:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.n,.k b,.cal b,.pl{font-family:"Barlow Semi Condensed","Source Sans 3",sans-serif;font-variant-numeric:tabular-nums}
 h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:0}
@@ -193,7 +193,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <section id="v-tr" hidden>
 <div class="card"><label>Buscar símbolo<input id="q" placeholder="QQQ" autocomplete="off"></label>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><p class="mu" id="trres" style="margin:0"></p>
-<label class="impb"><input type="file" id="csvf" accept=".csv,text/csv" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importar CSV</span></label></div>
+<div style="display:flex;gap:6px"><label class="impb"><input type="file" id="csvf" accept=".csv,text/csv,text/plain" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Archivo</span></label><button type="button" class="impb2" id="pegar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="4" rx="1"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/></svg>Pegar</button></div></div>
 <div id="impv" hidden></div></div>
 <div class="card" id="tlist"></div>
 </section>
@@ -425,7 +425,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28k';
+const BUILD='2026-12-28l';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -446,8 +446,8 @@ const s=v=>v==null?'':String(v);
 const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)};
 
 // ---------- datos: Supabase o modo ejemplo ----------
-const deFila=r=>({id:r.id,creado:r.created_at||'',plan:r.plan_id||null,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
-const aFila=o=>({plan_id:o.plan||null,fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
+const deFila=r=>({id:r.id,creado:r.created_at||'',hora:r.hora?String(r.hora).slice(0,5):'',plan:r.plan_id||null,fecha:r.fecha,sym:r.simbolo,tipo:r.tipo,strike:s(r.strike),venc:s(r.vencimiento),cant:s(r.contratos),ent:s(r.prima_entrada),sal:s(r.prima_salida),com:r.comisiones?s(r.comisiones):'',rc:r.refuerzo_contratos?s(r.refuerzo_contratos):'',rp:s(r.refuerzo_prima),nota:s(r.nota),reglas:r.reglas||[],ok:r.reglas_ok||[]});
+const aFila=o=>({plan_id:o.plan||null,hora:o.hora||null,fecha:o.fecha,simbolo:String(o.sym).toUpperCase().slice(0,12),tipo:o.tipo==='PUT'?'PUT':'CALL',strike:num(o.strike),vencimiento:o.venc||null,contratos:Math.max(1,Math.round(+o.cant||1)),prima_entrada:num(o.ent)??0,prima_salida:num(o.sal),comisiones:num(o.com)??0,refuerzo_contratos:Math.round(+o.rc||0),refuerzo_prima:num(o.rp),nota:o.nota?String(o.nota).slice(0,2000):null,reglas:o.reglas||[],reglas_ok:o.ok||[]});
 const dePlan=r=>({id:r.id,nombre:r.nombre,cta:+r.cuenta||0,max:+r.max_riesgo||10,mref:r.max_refuerzo==null?10:+r.max_refuerzo,mper:+r.max_perdida||25});
 const aPlan=p=>({nombre:String(p.nombre).slice(0,40)||'Plan',cuenta:p.cta,max_riesgo:p.max,max_refuerzo:p.mref,max_perdida:p.mper});
 const api={
@@ -550,7 +550,7 @@ $('ov').onclick=e=>{if(e.target===$('ov'))cerrar()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)cerrar()});
 $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).value.trim());o.sym=o.sym.toUpperCase();
  if((+o.rc>0)!==(+o.rp>0)){$('msg').textContent='El refuerzo necesita contratos y prima.';return}
- o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);o.plan=$('fplan').value||null;
+ o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);o.plan=$('fplan').value||null;o.hora=edit?(S.ops.find(x=>x.id===edit)?.hora||''):'';
  $('gbtn').disabled=true;$('msg').textContent='Guardando…';
  try{const g=await api.guardar(o,edit);S.ops=S.ops.filter(x=>x.id!==g.id).concat(g);cerrar();render();toast(o.ok.length===o.reglas.length?'Guardada ✓ Cumpliste tu plan':'Guardada ✓');if(pl(g)>0)confeti()}
  catch(err){$('msg').textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'}
@@ -603,7 +603,7 @@ function marcar(cx){if(!eqG)return;const r=eq.getBoundingClientRect(),x=(cx-r.le
  const d=eqData[i-1],o=d.o,v=pl(o),px=X(i),py=Y(p[i]);
  const m=eq.querySelector('#eqm');m.setAttribute('visibility','visible');eq.querySelector('#eqv').setAttribute('x1',px);eq.querySelector('#eqv').setAttribute('x2',px);
  const c=eq.querySelector('#eqd');c.setAttribute('cx',px);c.setAttribute('cy',py);
- const t=$('eqt'),hora=o.creado&&o.nota!=='Importado de Schwab'?new Date(o.creado).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'';
+ const t=$('eqt'),hora=o.hora?new Date('2000-01-01T'+o.hora).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):(o.creado&&o.nota!=='Importado de Schwab'?new Date(o.creado).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'');
  t.innerHTML=`<span class="mu">Acumulado</span><b class="${cls(d.v)}">${esc(sg(Math.round(d.v*100)/100))}</b><span>${esc(o.sym)} ${esc(o.strike)} ${esc(o.tipo)} · <span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span></span><br><span class="mu">${esc(new Date(o.fecha+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}))}${hora?' · '+esc(hora):''}</span>`;
  t.hidden=false;const sx=r.width/eq.viewBox.baseVal.width,left=px*sx,w=t.offsetWidth;t.style.left=Math.max(0,Math.min(r.width-w,left-w/2))+'px';t.style.top=(py*sx>90?0:(eqG.B*sx-t.offsetHeight))+'px'}
 eq.addEventListener('pointerdown',e=>marcar(e.clientX));eq.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)marcar(e.clientX)});
@@ -785,35 +785,58 @@ function csvFilas(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length
  row.push(f);if(row.some(x=>x.trim()))out.push(row);return out}
 const dinero=v=>{const n=parseFloat(String(v||'').replace(/[$,\s]/g,''));return isNaN(n)?0:n};
 const fechaUS=v=>{const m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:null};
-function leerSchwab(txt){const F=csvFilas(txt);if(!F.length)throw new Error('vacío');
- const H=F[0].map(x=>x.trim().toLowerCase()),ix=n=>H.indexOf(n);
+const MES={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+const p2=n=>String(n).padStart(2,'0');
+function leerSchwab(F){const H=F[0].map(x=>x.trim().toLowerCase()),ix=n=>H.indexOf(n);
  const iD=ix('date'),iA=ix('action'),iS=ix('symbol'),iQ=ix('quantity'),iP=ix('price'),iF=ix('fees & comm');
- if(iD<0||iA<0||iS<0||iQ<0||iP<0)throw new Error('formato');
  let omit=0,cortos=0;const mov=[];
  F.slice(1).forEach((r,n)=>{const a=(r[iA]||'').trim(),sy=(r[iS]||'').trim(),m=sy.match(/^([A-Z.]+)\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+([\d.]+)\s+([CP])$/);
   if(!m){omit++;return}
-  const tipo=/buy to open/i.test(a)?'B':/sell to close/i.test(a)?'S':/expired/i.test(a)?'X':null;
-  if(!tipo){if(/sell to open|buy to close/i.test(a))cortos++;else omit++;return}
-  mov.push({k:sy,sym:m[1],venc:fechaUS(m[2]),strike:String(+m[3]),pc:m[4]==='C'?'CALL':'PUT',t:tipo,f:fechaUS(r[iD]),q:Math.abs(dinero(r[iQ])),p:dinero(r[iP]),fee:Math.abs(dinero(iF>=0?r[iF]:0)),n})});
- // orden: fecha, compras antes que ventas, y luego el orden inverso del archivo (Schwab pone lo más nuevo arriba)
- mov.sort((a,b)=>a.f.localeCompare(b.f)||(a.t==='B'?0:1)-(b.t==='B'?0:1)||b.n-a.n);
+  const t=/buy to open/i.test(a)?'B':/sell to close/i.test(a)?'S':/expired/i.test(a)?'X':null;
+  if(!t){if(/sell to open|buy to close/i.test(a))cortos++;else omit++;return}
+  mov.push({sym:m[1],venc:fechaUS(m[2]),strike:String(+m[3]),pc:m[4]==='C'?'CALL':'PUT',t,f:fechaUS(r[iD]),h:'',grp:'n'+n,q:Math.abs(dinero(r[iQ])),p:dinero(r[iP]),fee:Math.abs(dinero(iF>=0?r[iF]:0)),n:-n})});
+ return{mov,omit,cortos}}
+function leerTOS(F,hi){const H=F[hi].map(x=>x.trim().toLowerCase()),ix=n=>H.indexOf(n);
+ const iD=ix('date'),iT=ix('type'),iDe=ix('description'),iR=ix('ref num'),iM=ix('misc fees'),iC=ix('commissions');
+ let omit=0,cortos=0;const mov=[];
+ F.slice(hi+1).forEach((r,n)=>{const d=(r[iDe]||'').trim(),tp=(r[iT]||'').trim();
+  const m=d.match(/^(BOT|SOLD)\s+([+-]?\d+)\s+([A-Z.\/]+)\s+100(?:\s+\([^)]*\))*\s+(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s+([\d.]+)\s+(CALL|PUT)\s+@([\d.]+)/i);
+  if(tp&&tp!=='TRD'||!m){omit++;return}
+  const q=parseInt(m[2],10),bot=m[1].toUpperCase()==='BOT';
+  if(bot&&q<0||!bot&&q>0){cortos++;return}
+  const dm=(r[iD]||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*(?:(\d{1,2}):(\d{2})\s*([AP]M))?/i);if(!dm){omit++;return}
+  const yy=dm[3].length===2?'20'+dm[3]:dm[3];let hh=dm[4]?+dm[4]%12+(/p/i.test(dm[6])?12:0):null;
+  mov.push({sym:m[3].toUpperCase(),venc:`20${m[6]}-${p2(MES[m[5].toUpperCase()]||1)}-${p2(m[4])}`,strike:String(+m[7]),pc:m[8].toUpperCase(),t:bot?'B':'S',
+   f:`${yy}-${p2(dm[1])}-${p2(dm[2])}`,h:hh==null?'':`${p2(hh)}:${dm[5]}`,grp:(r[iR]||'').trim()||(r[iD]||''),q:Math.abs(q),p:+m[9],
+   fee:Math.abs(dinero(r[iM]))+Math.abs(dinero(r[iC])),n:-n})});
+ return{mov,omit,cortos}}
+function leerHistorial(txt){const F=csvFilas(txt);if(!F.length)throw new Error('vacío');
+ const hi=F.findIndex(r=>r.map(x=>x.trim().toLowerCase()).includes('description')&&r.map(x=>x.trim().toLowerCase()).includes('date'));
+ const H0=(F[0]||[]).map(x=>x.trim().toLowerCase());
+ let r;if(H0.includes('action')&&H0.includes('symbol'))r=leerSchwab(F);else if(hi>=0)r=leerTOS(F,hi);else throw new Error('formato');
+ const mov=r.mov;mov.sort((a,b)=>(a.f+a.h).localeCompare(b.f+b.h)||(a.t==='B'?0:1)-(b.t==='B'?0:1)||a.n-b.n);
+ const base=x=>[x.sym,x.strike,x.pc].join('|'),key=x=>base(x)+'|'+x.venc;
  const pos={},trades=[];
- for(const x of mov){let P=pos[x.k];
-  if(x.t==='B'){if(!P){P=pos[x.k]={x,buys:[],sells:[],qb:0,qs:0,fee:0}}P.buys.push(x);P.qb+=x.q;P.fee+=x.fee}
-  else{if(!P)continue;const q=x.t==='X'?P.qb-P.qs:x.q;P.sells.push({...x,q,p:x.t==='X'?0:x.p});P.qs+=q;P.fee+=x.fee;
-   if(P.qs>=P.qb-1e-9){trades.push(P);delete pos[x.k]}}}
+ for(const x of mov){let k=key(x),P=pos[k];
+  if(x.t==='B'){if(!P){P=pos[k]={buys:[],sells:[],qb:0,qs:0,fee:0}}
+   const ult=P.buys[P.buys.length-1];
+   if(ult&&!P.sells.length&&(ult.grp===x.grp||(ult.f===x.f&&ult.h&&ult.h===x.h))){ult.p=(ult.p*ult.q+x.p*x.q)/(ult.q+x.q);ult.q+=x.q}else P.buys.push({...x});
+   P.qb+=x.q;P.fee+=x.fee}
+  else{if(!P){const k2=Object.keys(pos).find(z=>z.startsWith(base(x)+'|'));if(k2){k=k2;P=pos[k2]}}
+   if(!P)continue;const q=x.t==='X'?P.qb-P.qs:x.q;P.sells.push({...x,q,p:x.t==='X'?0:x.p});P.qs+=q;P.fee+=x.fee;
+   if(P.qs>=P.qb-1e-9){trades.push(P);delete pos[k]}}}
  Object.values(pos).forEach(P=>trades.push(P));
  const ops=trades.map(P=>{const b0=P.buys[0],rest=P.buys.slice(1),rq=rest.reduce((a,b)=>a+b.q,0),rp=rq?rest.reduce((a,b)=>a+b.q*b.p,0)/rq:null,
-  cerr=P.qs>=P.qb-1e-9&&P.sells.length,sal=cerr?P.sells.reduce((a,b)=>a+b.q*b.p,0)/P.qs:null;
-  return{fecha:b0.f,sym:b0.sym,tipo:b0.pc,strike:b0.strike,venc:b0.venc,cant:String(b0.q),ent:String(b0.p),sal:sal==null?'':String(Math.round(sal*10000)/10000),
-   com:String(Math.round(P.fee*100)/100),rc:rq?String(rq):'',rp:rp==null?'':String(Math.round(rp*10000)/10000),nota:'Importado de Schwab',reglas:[],ok:[]}});
- return{ops,omit,cortos}}
-const claveOp=o=>[o.sym,+o.strike,o.tipo,o.venc,o.fecha,+o.ent,+o.cant].join('|');
+  cerr=P.qs>=P.qb-1e-9&&P.sells.length,sal=cerr?P.sells.reduce((a,b)=>a+b.q*b.p,0)/P.qs:null,r4=v=>String(Math.round(v*10000)/10000);
+  return{fecha:b0.f,hora:b0.h||'',sym:b0.sym,tipo:b0.pc,strike:b0.strike,venc:b0.venc,cant:String(b0.q),ent:r4(b0.p),sal:sal==null?'':r4(sal),
+   com:String(Math.round(P.fee*100)/100),rc:rq?String(rq):'',rp:rp==null?'':r4(rp),nota:'Importado de Schwab',reglas:[],ok:[]}});
+ return{ops,omit:r.omit,cortos:r.cortos}}
+const claveOp=o=>[o.sym,+o.strike,o.tipo,o.fecha,+o.ent,+o.cant].join('|');
 let IMP=null;
-$('csvf').onchange=async()=>{const f=$('csvf').files[0];$('csvf').value='';if(!f)return;const v=$('impv');v.hidden=false;
- try{const r=leerSchwab(await f.text()),ex=new Map(S.ops.map(o=>[claveOp(o),o]));
+function procesar(txt){const v=$('impv');v.hidden=false;
+ try{const r=leerHistorial(txt),ex=new Map(S.ops.map(o=>[claveOp(o),o]));
   const nuevos=[],act=[];let rep=0;
-  r.ops.forEach(o=>{const e=ex.get(claveOp(o));if(!e)nuevos.push(o);else if(abierta(e)&&!abierta(o))act.push({...e,sal:o.sal,com:o.com,rc:o.rc,rp:o.rp});else rep++});
+  r.ops.forEach(o=>{const e=ex.get(claveOp(o));if(!e)nuevos.push(o);else if(abierta(e)&&!abierta(o))act.push({...e,sal:o.sal,com:o.com,rc:o.rc,rp:o.rp,hora:e.hora||o.hora});else rep++});
   IMP={nuevos,act};const ab=nuevos.filter(abierta).length;
   if(!nuevos.length&&!act.length){v.innerHTML=`<p>No hay operaciones nuevas en este archivo${rep?` (${rep} ya estaban)`:''}.</p><button id="impx">Cerrar</button>`;return}
   v.innerHTML=`<p><b>${nuevos.length} operaciones nuevas</b>${ab?` (${ab} abierta${ab>1?'s':''})`:''}${act.length?`, ${act.length} que ahora están cerradas`:''}${rep?`, ${rep} que ya tenías`:''}.</p>
@@ -821,8 +844,13 @@ $('csvf').onchange=async()=>{const f=$('csvf').files[0];$('csvf').value='';if(!f
   <label>Guardar en el plan<select id="impp">${S.planes.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></label>
   <div class="acts" style="margin-top:10px"><button class="p" id="impok" style="flex:1">Importar</button><button id="impx">Cancelar</button></div><p class="mu" id="impm" style="margin:8px 0 0"></p>`;
   $('impp').value=planDe(S.act)?S.act:S.planes[0]?.id||''}
- catch(e){v.innerHTML=`<p>Este archivo no parece el historial de Schwab. Descárgalo desde schwab.com en Accounts → History → Export (CSV).</p><button id="impx">Cerrar</button>`}};
+ catch(e){v.innerHTML=`<p>No reconocí ese historial. Sirve el de thinkorswim (historial de cuenta, el texto que empieza con "Date, Type, Description…") o el CSV de schwab.com (Accounts → History → Export).</p><button id="impx">Cerrar</button>`}}
+$('csvf').onchange=async()=>{const f=$('csvf').files[0];$('csvf').value='';if(f)procesar(await f.text())};
+$('pegar').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+ if(t&&/description|symbol/i.test(t)){procesar(t);return}
+ const v=$('impv');v.hidden=false;v.innerHTML=`<p>Pega aquí el historial que copiaste de thinkorswim:</p><textarea id="pegt" rows="5" placeholder="Date, Type, Description, Ref Num…"></textarea><div class="acts"><button class="p" id="pegok" style="flex:1">Leer historial</button><button id="impx">Cancelar</button></div>`;setTimeout(()=>$('pegt').focus(),50)};
 $('impv').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='pegok'){const t=$('pegt').value.trim();if(t)procesar(t);return}
  if(b.id==='impx'){$('impv').hidden=true;IMP=null;return}
  if(b.id==='impok'&&IMP){b.disabled=true;$('impm').textContent='Importando…';const plan=$('impp').value||null;
   try{let n=0;if(IMP.nuevos.length){const g=await api.importar(IMP.nuevos.map(o=>({...o,plan})));S.ops=S.ops.concat(g);n+=g.length}
