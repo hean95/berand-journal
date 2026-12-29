@@ -288,7 +288,12 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 .msym button{min-height:34px;padding:4px 12px;font-size:14px;font-weight:700;border-radius:999px}
 .msym button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b0e17}
 [data-modo=claro] .msym button[aria-pressed=true]{color:#fff}
-.mbus{display:flex;gap:6px;margin-top:8px}.mbus input::placeholder{text-transform:none}#mtape{min-height:72px}#mcal{min-height:460px}.mbus input{min-height:38px;padding:7px 10px;font-size:16px;text-transform:uppercase}.mbus button{min-height:38px}
+.mbus{display:flex;gap:6px;margin-top:8px}.mbus input::placeholder{text-transform:none}#mtape{min-height:46px}#cfil button{min-height:30px;padding:2px 10px;font-size:12px;border-radius:999px}#cfil button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b0e17}[data-modo=claro] #cfil button[aria-pressed=true]{color:#fff}
+.cdia{font-size:12px;font-weight:700;color:var(--mu);margin:10px 2px 2px;text-transform:capitalize}.cdia:first-child{margin-top:0}
+.cev{display:grid;grid-template-columns:44px 8px minmax(0,1fr);gap:8px;align-items:center;padding:6px 2px;border-top:1px solid var(--ln);font-size:13.5px;line-height:1.25}
+.cev .hr{font-variant-numeric:tabular-nums;color:var(--mu);font-size:12.5px}.cev i{width:8px;height:8px;border-radius:50%;background:#f59e0b}.cev i.alto{background:var(--dn)}
+.cev small{display:block;color:var(--mu);font-size:12px}.cev.pas{opacity:.5}.cev.prox{background:rgba(var(--acg),.12);border-radius:8px}.cev.prox .hr{color:var(--ac);font-weight:700}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;background:var(--ac);color:#0b0e17;border-radius:999px;padding:0 6px;margin-inline-start:6px;vertical-align:1px}.mbus input{min-height:38px;padding:7px 10px;font-size:16px;text-transform:uppercase}.mbus button{min-height:38px}
 .mint{min-height:34px;padding:4px 10px;font-size:14px;border-radius:999px;gap:4px}
 .mint svg{width:14px;height:14px;transition:transform .2s}.mint[aria-expanded=true] svg{transform:rotate(180deg)}
 #mints{margin-top:8px}#mints button{min-height:32px;padding:3px 11px;font-size:13px;border-radius:999px}
@@ -308,9 +313,9 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <div class="tvb" id="mchart"><div class="tvc">Cargando gráfico…</div></div>
 </div>
 <div class="card">
-<h2 style="margin:2px 2px 8px">Calendario económico</h2>
-<div class="tvb" id="mcal" style="margin:0"><div class="tvc">Cargando calendario…</div></div>
-<p class="mu" style="font-size:12px;margin:8px 2px 0">Datos de TradingView. Pueden tener algo de retraso.</p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 8px"><h2 style="margin:0;white-space:nowrap">Calendario</h2><div class="chips" id="cfil"><button type="button" data-v="todos" aria-pressed="true">Todos</button><button type="button" data-v="alto" aria-pressed="false">Alto impacto</button></div></div>
+<div id="mcal"><div class="tvc">Cargando calendario…</div></div>
+<p class="mu" style="font-size:12px;margin:8px 2px 0">Gráfico y precios: TradingView (pueden tener retraso). Calendario: eventos de EE. UU. de esta semana, en tu hora local.</p>
 </div>
 </section>
 <section id="v-aj" hidden>
@@ -463,7 +468,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28y';
+const BUILD='2026-12-28z';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -946,15 +951,35 @@ function merChips(){const n=MSYM.some(([,v])=>v===M.sym)?'':M.sym.split(':').pop
 function merGrafico(){merChips();const d=oscuro();
  tvw('mchart','advanced-chart',{autosize:true,symbol:M.sym,interval:M.iv,timezone:'America/New_York',theme:d?'dark':'light',style:'1',locale:'es',
   backgroundColor:d?'rgba(20,24,38,1)':'rgba(255,255,255,1)',gridColor:d?'rgba(38,44,65,0.6)':'rgba(216,221,235,0.6)',hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:false,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'})}
-function mercado(){const d=oscuro()?'dark':'light';if(merModo===d)return;merModo=d;
- tvw('mtape','tickers',{symbols:[...MSYM,['VIX','TVC:VIX']].map(([t,v])=>({proName:v,title:t})),isTransparent:false,showSymbolLogo:false,colorTheme:d,locale:'es'});
+function mercado(){const d=oscuro()?'dark':'light';if(merModo===d){calendario();return}merModo=d;
+ tvw('mtape','ticker-tape',{symbols:[...MSYM,['VIX','TVC:VIX'],['NVDA','NASDAQ:NVDA'],['TSLA','NASDAQ:TSLA'],['AAPL','NASDAQ:AAPL']].map(([t,v])=>({proName:v,title:t})),showSymbolLogo:true,isTransparent:false,displayMode:'regular',colorTheme:d,locale:'es'});
  merGrafico();
- tvw('mcal','events',{colorTheme:d,isTransparent:false,width:'100%',height:460,locale:'es',importanceFilter:'0,1',countryFilter:'us'});
+ calendario();
 }
 $('msym').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==M.sym){M.sym=b.dataset.v;guardaM();merGrafico()}};
 $('mintb').onclick=()=>{const o=$('mints').hidden;$('mints').hidden=!o;$('mintb').setAttribute('aria-expanded',o)};
 $('mints').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('mints').hidden=true;$('mintb').setAttribute('aria-expanded','false');if(b.dataset.v!==M.iv){M.iv=b.dataset.v;guardaM();merGrafico()}};
 $('mbus').onsubmit=e=>{e.preventDefault();const q=$('mq').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z0-9.:!_-]{1,20}$/.test(q))return;M.sym=q;guardaM();$('mq').value='';$('mq').blur();merGrafico()};
+
+// ---------- calendario económico propio ----------
+const TRAD=[[/^Non-Farm Employment Change/i,'Nóminas no agrícolas'],[/^Unemployment Rate/i,'Tasa de desempleo'],[/^Unemployment Claims/i,'Solicitudes de desempleo'],[/^Core CPI m\/m/i,'IPC subyacente m/m'],[/^CPI m\/m/i,'IPC m/m'],[/^CPI y\/y/i,'IPC a/a'],[/^Core PPI m\/m/i,'IPP subyacente m/m'],[/^PPI m\/m/i,'IPP m/m'],[/^Core PCE Price Index m\/m/i,'PCE subyacente m/m'],[/^Federal Funds Rate/i,'Tasa de la Fed'],[/^FOMC Statement/i,'Comunicado del FOMC'],[/^FOMC Press Conference/i,'Conferencia de la Fed'],[/^FOMC Meeting Minutes/i,'Minutas del FOMC'],[/^Fed Chair (\w+) Speaks/i,'Habla el presidente de la Fed ($1)'],[/^Retail Sales m\/m/i,'Ventas minoristas m/m'],[/^Core Retail Sales m\/m/i,'Ventas minoristas subyacentes m/m'],[/^Advance GDP q\/q/i,'PIB adelantado t/t'],[/GDP q\/q/i,'PIB t/t'],[/^ISM Manufacturing PMI/i,'PMI manufacturero ISM'],[/^ISM Services PMI/i,'PMI de servicios ISM'],[/^JOLTS Job Openings/i,'Vacantes JOLTS'],[/^ADP Non-Farm Employment Change/i,'Empleo ADP'],[/^Average Hourly Earnings m\/m/i,'Salario por hora m/m'],[/^Prelim UoM Consumer Sentiment/i,'Confianza del consumidor (Michigan)'],[/^CB Consumer Confidence/i,'Confianza del consumidor (CB)'],[/^Existing Home Sales/i,'Ventas de casas usadas'],[/^New Home Sales/i,'Ventas de casas nuevas'],[/^Crude Oil Inventories/i,'Inventarios de petróleo'],[/^Durable Goods Orders m\/m/i,'Pedidos de bienes duraderos m/m'],[/^Bank Holiday/i,'Feriado bancario']];
+const trad=t=>{for(const[r,v]of TRAD)if(r.test(t))return t.replace(r,v);return t};
+let CAL=null,calT=0,calF='todos';
+async function calendario(){const box=$('mcal');
+ if(demo||!sb){CAL=[{t:'Unemployment Claims',d:hoy()+'T08:30:00-05:00',i:'medio',f:'225K',p:'221K'},{t:'CB Consumer Confidence',d:hoy()+'T10:00:00-05:00',i:'alto',f:'98.5',p:'97.2'},{t:'Crude Oil Inventories',d:hoy()+'T10:30:00-05:00',i:'medio',f:'-1.2M',p:'0.9M'}];pintaCal('Ejemplo: al iniciar sesión verás los eventos reales de la semana.');return}
+ if(CAL&&Date.now()-calT<15*60*1000){pintaCal();return}
+ try{const {data,error}=await sb.functions.invoke('calendario',{method:'GET'});if(error||!data||data.error)throw error||new Error('x');CAL=Array.isArray(data.eventos)?data.eventos:[];calT=Date.now();pintaCal(data.viejo?'Mostrando la última versión guardada.':'')}
+ catch(e){box.innerHTML='<p class="tvc">No se pudo cargar el calendario. Revisa tu conexión e inténtalo otra vez.</p>'}}
+function pintaCal(nota=''){const box=$('mcal');const ahora=Date.now();
+ const l=(CAL||[]).filter(e=>calF==='todos'||e.i==='alto').map(e=>({...e,ms:new Date(e.d).getTime()})).filter(e=>!isNaN(e.ms)).sort((a,b)=>a.ms-b.ms);
+ if(!l.length){box.innerHTML=`<p class="tvc">No hay eventos ${calF==='alto'?'de alto impacto ':''}esta semana.</p>`;return}
+ const prox=l.find(e=>e.ms>=ahora-5*60*1000);let h='',dia='';
+ for(const e of l){const d=new Date(e.ms),k=iso(d);
+  if(k!==dia){dia=k;h+=`<p class="cdia">${esc(d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'}))}${k===hoy()?' · hoy':''}</p>`}
+  const extra=[e.f?'Pron. '+e.f:'',e.p?'Ant. '+e.p:''].filter(Boolean).join(' · ');
+  h+=`<div class="cev ${e===prox?'prox':e.ms<ahora?'pas':''}"><span class="hr">${esc(d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}))}</span><i class="${e.i==='alto'?'alto':''}" title="Impacto ${esc(e.i)}"></i><span>${esc(trad(e.t))}${e===prox?'<span class="pill">Próximo</span>':''}${extra?`<small>${esc(extra)}</small>`:''}</span></div>`}
+ box.innerHTML=(nota?`<p class="mu" style="font-size:12px;margin:0 2px 6px">${esc(nota)}</p>`:'')+h}
+$('cfil').onclick=e=>{const b=e.target.closest('button');if(!b)return;calF=b.dataset.v;for(const x of $('cfil').children)x.setAttribute('aria-pressed',x===b);pintaCal()};
 // ---------- aviso de versión nueva ----------
 async function revisaVersion(){if(location.protocol!=='https:'||/claude|anthropic/.test(location.hostname))return;
  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('upd').hidden=false}catch(e){}}
