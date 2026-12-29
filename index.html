@@ -116,7 +116,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 #v-ini .k{padding:8px 9px 7px;border-radius:14px}
 #v-ini .k b{font-size:19px;padding-inline-end:16px}
 #v-ini .k span{font-size:11.5px;line-height:1.2}
-#v-ini .k small{display:none}
+#v-ini .k small{display:none}.kd{text-align:start;align-items:stretch;font:inherit;color:var(--tx);cursor:pointer;border:0}.kd::before{content:'›';position:absolute;top:6px;right:9px;color:var(--mu);font-size:16px}
 #v-ini .k::after{left:9px;right:9px}
 #v-ini .inf{top:4px;right:3px}
 #v-ini .eqc{padding:10px 12px 8px}
@@ -129,7 +129,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <div class="hsub" id="hsub"></div>
 <div class="per" id="hper"></div></div>
 <div class="g3" id="kpis"></div>
-<div class="card eqc"><h2>Curva de resultado <span class="mu" style="font-family:inherit;font-weight:400;font-size:12px;margin-inline-start:auto">toca la línea</span></h2><p class="mu" style="margin:-8px 0 8px">Toca o desliza sobre la línea para ver cada trade</p><div class="eqw"><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg><div id="eqt" class="eqt" hidden></div></div></div>
+<div class="card eqc"><h2>Resultado por día <span class="mu" style="font-family:inherit;font-weight:400;font-size:12px;margin-inline-start:auto">toca una vela</span></h2><p class="mu" style="margin:-8px 0 8px">Toca o desliza sobre la línea para ver cada trade</p><div class="eqw"><svg id="eq" role="img" aria-label="Curva de resultado acumulado"></svg><div id="eqt" class="eqt" hidden></div></div></div>
 </section>
 
 <style>
@@ -428,7 +428,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28r';
+const BUILD='2026-12-28s';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -581,34 +581,43 @@ function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.
  const box=(t,v,sub,k='',info='')=>`<div class="card k"><span>${t}</span>${info?`<button class="inf" data-it="${esc(t)}" data-i="${esc(info)}" aria-label="Qué es ${esc(t)}">ⓘ</button>`:''}<b class="${k}">${v}</b><small>${sub}</small></div>`;
  window.boxI=box;
  const cc=c.filter(o=>o.reglas.length),dp=cc.length?Math.round(cc.filter(full).length/cc.length*100):null;
- $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn','Todo lo que ganaste dividido entre todo lo que perdiste. Más de 1 significa que ganas más de lo que pierdes.')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media','','Tu ganancia promedio dividida entre tu pérdida promedio. Un 0.5 quiere decir que cuando pierdes, pierdes el doble de lo que ganas cuando ganas.')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'','Lo más que bajó tu resultado acumulado desde su punto más alto. Mide cuánto puede doler una mala racha.')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',V().filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
+ const gan=c.filter(o=>pl(o)>0).length,per2=c.filter(o=>pl(o)<0).length;
+ const vie=new Date(lun);vie.setDate(lun.getDate()+4);const kv=iso(vie),dias={};
+ c.filter(o=>o.fecha>=kl&&o.fecha<=kv).forEach(o=>dias[o.fecha]=(dias[o.fecha]||0)+pl(o));
+ const peor=Object.entries(dias).filter(([,v])=>v<0).sort((x,y)=>x[1]-y[1])[0];
+ const boxD=peor?`<button type="button" class="card k kd" data-dia="${esc(peor[0])}" aria-label="Ver ${esc(fdate(peor[0]))} en el calendario"><span>Peor día · ${esc(new Date(peor[0]+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric'}))}</span><b class="dn">${esc(usd(Math.round(peor[1]*100)/100))}</b></button>`:box('Peor día','—','','','El día con peor resultado de esta semana (lunes a viernes). Se reinicia cada lunes. Si no tienes días negativos, sale vacío.');
+ $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Trades ganadores',gan,'','up','Cuántos trades cerraste en positivo, sin importar el monto.')+box('Trades perdedores',per2,'',per2?'dn':'','Cuántos trades cerraste en negativo, sin importar el monto.')+boxD+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',V().filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
  curva(c);
 }
 const eq=$('eq');let eqData=[];
 let eqG=null;
-function curva(c){let a=0;eqData=c.map(o=>({f:o.fecha,v:a+=pl(o),o}));$('eqt').hidden=true;draw()}
-function draw(){const W=eq.clientWidth||320,H=eq.clientHeight||200,p=[0,...eqData.map(d=>d.v)];
- if(eqData.length<1){eqG=null;eq.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#8f9abf" text-anchor="middle" font-size="14">Sin trades cerrados todavía</text>`;return}
- const mn=Math.min(0,...p),mx=Math.max(0,...p),L=8,R=W-52,T=12,B=H-24,X=i=>L+i/(p.length-1||1)*(R-L),Y=v=>mx===mn?(T+B)/2:B-(v-mn)/(mx-mn)*(B-T);
- eqG={X,Y,p,T,B};
- const pts=p.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' '),last=p[p.length-1],col=last>=0?'#34d399':'#fb7185';
- const lab=[mx,0,mn].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<text x="${W-4}" y="${Y(v)+4}" fill="#8f9abf" font-size="12" text-anchor="end">${esc(usd(Math.round(v),0))}</text>`).join('');
- const d1=eqData[0].f,d2=eqData[eqData.length-1].f,fd=k=>esc(new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'}));
+function curva(c){const by={};let cum=0;eqData=[];
+ c.forEach(o=>{(by[o.fecha]=by[o.fecha]||[]).push(o)});
+ Object.keys(by).sort().forEach(f=>{const l=by[f].sort((a,b)=>(a.hora||'').localeCompare(b.hora||'')||String(a.creado).localeCompare(String(b.creado)));
+  const op=cum;let h=cum,lo=cum;l.forEach(o=>{cum+=pl(o);h=Math.max(h,cum);lo=Math.min(lo,cum)});eqData.push({f,o:op,h,l:lo,c:cum,n:l.length,d:cum-op})});
+ $('eqt').hidden=true;draw()}
+function draw(){const W=eq.clientWidth||320,H=eq.clientHeight||200;
+ if(!eqData.length){eqG=null;eq.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#8f9abf" text-anchor="middle" font-size="14">Sin trades cerrados todavía</text>`;return}
+ const vals=eqData.flatMap(d=>[d.h,d.l]).concat(0),mn0=Math.min(...vals),mx0=Math.max(...vals),pad=(mx0-mn0||10)*.08,mn=mn0-pad,mx=mx0+pad;
+ const L=4,R=W-54,T=8,B=H-20,n=eqData.length,slot=(R-L)/n,cw=Math.max(3,Math.min(16,slot*.62)),X=i=>L+slot*(i+.5),Y=v=>B-(v-mn)/(mx-mn)*(B-T);
+ eqG={X,Y,T,B,slot};
+ const step=(()=>{const r=(mx-mn)/4,p=10**Math.floor(Math.log10(r||1)),m=r/p;return (m<1.5?1:m<3?2:m<7?5:10)*p})();
+ let grid='';for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step){const y=Y(v);grid+=`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="#262c41" stroke-width="1"/><text x="${W-4}" y="${y+4}" fill="#8b93ad" font-size="11" text-anchor="end">${esc(usd(Math.round(v),0))}</text>`}
+ const up='#34d399',dn='#fb7185';
+ const cand=eqData.map((d,i)=>{const x=X(i),col=d.c>=d.o?up:dn,yt=Y(Math.max(d.o,d.c)),yb=Y(Math.min(d.o,d.c));
+  return `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${col}" stroke-width="1.3"/><rect x="${x-cw/2}" y="${yt}" width="${cw}" height="${Math.max(1.5,yb-yt)}" rx="1.5" fill="${col}"/>`}).join('');
+ const last=eqData[n-1],lc=last.c>=0?up:dn,ly=Y(last.c);
+ const fd=k=>esc(new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short'}));
+ const xl=n>1?`<text x="${X(0)}" y="${H-4}" fill="#8b93ad" font-size="11" text-anchor="start">${fd(eqData[0].f)}</text><text x="${X(n-1)}" y="${H-4}" fill="#8b93ad" font-size="11" text-anchor="end">${fd(last.f)}</text>`:`<text x="${X(0)}" y="${H-4}" fill="#8b93ad" font-size="11" text-anchor="middle">${fd(last.f)}</text>`;
  eq.setAttribute('viewBox',`0 0 ${W} ${H}`);
- eq.innerHTML=`<defs><linearGradient id="gq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
- <line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#3a4260" stroke-dasharray="4 4"/>
- <polygon points="${X(0)},${Y(0)} ${pts} ${X(p.length-1)},${Y(0)}" fill="url(#gq)"/>
- <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>${lab}
- <text x="${L}" y="${H-4}" fill="#8f9abf" font-size="12">${fd(d1)}</text><text x="${R}" y="${H-4}" fill="#8f9abf" font-size="12" text-anchor="end">${fd(d2)}</text>
- <g id="eqm" visibility="hidden"><line id="eqv" y1="${T}" y2="${B}" stroke="#8b93ad" stroke-dasharray="3 3"/><circle id="eqd" r="5.5" fill="${col}" stroke="#0b0e17" stroke-width="2"/></g>`}
-function marcar(cx){if(!eqG)return;const r=eq.getBoundingClientRect(),x=(cx-r.left)*(eq.viewBox.baseVal.width/r.width),{X,Y,p}=eqG;
- let i=1,best=1e9;for(let k=1;k<p.length;k++){const d=Math.abs(X(k)-x);if(d<best){best=d;i=k}}
- const d=eqData[i-1],o=d.o,v=pl(o),px=X(i),py=Y(p[i]);
- const m=eq.querySelector('#eqm');m.setAttribute('visibility','visible');eq.querySelector('#eqv').setAttribute('x1',px);eq.querySelector('#eqv').setAttribute('x2',px);
- const c=eq.querySelector('#eqd');c.setAttribute('cx',px);c.setAttribute('cy',py);
- const t=$('eqt'),hora=o.hora?new Date('2000-01-01T'+o.hora).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):(o.creado&&o.nota!=='Importado de Schwab'?new Date(o.creado).toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'}):'');
- t.innerHTML=`<span class="mu">Acumulado</span><b class="${cls(d.v)}">${esc(sg(Math.round(d.v*100)/100))}</b><span>${esc(o.sym)} ${esc(o.strike)} ${esc(o.tipo)} · <span class="${cls(v)}">${esc(sg(Math.round(v*100)/100))}</span></span><br><span class="mu">${esc(new Date(o.fecha+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}))}${hora?' · '+esc(hora):''}</span>`;
- t.hidden=false;const sx=r.width/eq.viewBox.baseVal.width,left=px*sx,w=t.offsetWidth;t.style.left=Math.max(0,Math.min(r.width-w,left-w/2))+'px';t.style.top=(py*sx>90?0:(eqG.B*sx-t.offsetHeight))+'px'}
+ eq.innerHTML=`${grid}<line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#5a6385" stroke-dasharray="3 3"/>${cand}
+ <line x1="${L}" x2="${R}" y1="${ly}" y2="${ly}" stroke="${lc}" stroke-dasharray="2 3" opacity=".6"/><rect x="${R+2}" y="${ly-9}" width="${W-R-2}" height="18" rx="3" fill="${lc}"/><text x="${W-4}" y="${ly+4}" fill="#0b0e17" font-size="11" font-weight="700" text-anchor="end">${esc(usd(Math.round(last.c),0))}</text>${xl}
+ <g id="eqm" visibility="hidden"><rect id="eqv" y="${T}" height="${B-T}" fill="rgba(132,146,255,.12)"/></g>`}
+function marcar(cx){if(!eqG)return;const r=eq.getBoundingClientRect(),sx=eq.viewBox.baseVal.width/r.width,x=(cx-r.left)*sx,{X,Y,slot}=eqG;
+ const i=Math.max(0,Math.min(eqData.length-1,Math.floor((x-X(0)+slot/2)/slot))),d=eqData[i];
+ const m=eq.querySelector('#eqm');m.setAttribute('visibility','visible');const v=eq.querySelector('#eqv');v.setAttribute('x',X(i)-slot/2);v.setAttribute('width',slot);
+ const t=$('eqt');t.innerHTML=`<span class="mu">${esc(new Date(d.f+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}))} · ${nt(d.n)}</span><b class="${cls(d.d)}">${esc(sg(Math.round(d.d*100)/100))}</b><span class="mu">Ap ${esc(usd(Math.round(d.o),0))} · Máx ${esc(usd(Math.round(d.h),0))} · Mín ${esc(usd(Math.round(d.l),0))} · Cie ${esc(usd(Math.round(d.c),0))}</span>`;
+ t.hidden=false;const k=1/sx,left=X(i)*k,w=t.offsetWidth;t.style.left=Math.max(0,Math.min(r.width-w,left-w/2))+'px';t.style.top=(Y(d.h)*k>t.offsetHeight+8?0:(eqG.B*k-t.offsetHeight))+'px'}
 eq.addEventListener('pointerdown',e=>marcar(e.clientX));eq.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)marcar(e.clientX)});
 eq.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){$('eqt').hidden=true;eq.querySelector('#eqm')?.setAttribute('visibility','hidden')}});
 const ro=new ResizeObserver(draw);ro.observe(eq);
@@ -678,6 +687,7 @@ async function accion(e){const b=e.target.closest('button');if(!b)return;const {
  if(x){abierto=abierto===x?null:x;arm=null;render()}
  if(ed)abrir(S.ops.find(o=>o.id===ed));
  if(d){if(arm!==d){arm=d;render();return}b.disabled=true;try{await api.borrar(d);S.ops=S.ops.filter(o=>o.id!==d);toast('Trade eliminado')}catch(err){toast('No se pudo borrar')}arm=null;render()}}
+$('kpis').addEventListener('click',e=>{const b=e.target.closest('[data-dia]');if(!b||e.target.closest('.inf'))return;const d=b.dataset.dia;dsel=d;view=new Date(d+'T12:00');go('cal');setTimeout(()=>$('dtit').scrollIntoView({block:'start',behavior:'smooth'}),60)});
 $('tlist').onclick=accion;$('dlist').onclick=accion;
 function lista(){const q=$('q').value.trim().toUpperCase(),l=[...V()].filter(o=>!q||o.sym.includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha)),t=sum(l.map(pl));
  $('trres').innerHTML=l.length?`${nt(l.length)} · <b class="${cls(t)}">${esc(sg(Math.round(t*100)/100))}</b>`:'';
