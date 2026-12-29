@@ -335,7 +335,7 @@ nav button[aria-current=page]{background:var(--acd);color:#fff}
 <style>
 /* ---- identidad Berand: componentes ---- */
 .top{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:0}
-.brand{display:block}.brand h1{margin:0;font-size:26px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+[data-modo=claro] .brand h1.slog{background:linear-gradient(90deg,#9a6a00,#c28a12 55%,#8a5a00)!important;-webkit-background-clip:text!important;background-clip:text!important}.brand h1.slog{font-size:23px;background:linear-gradient(90deg,#f5d77a,#e9b949 55%,#fff2c4);-webkit-background-clip:text;background-clip:text;color:transparent}.brand{display:block}.brand h1{margin:0;font-size:26px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
 .hsel{margin-top:3px}.hsel select{font-size:12.5px;background-color:var(--acd);border-radius:999px;padding:3px 22px 3px 10px;background-position:calc(100% - 11px) 55%,calc(100% - 7px) 55%}
 .ava{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--ac);background:var(--acd);color:var(--tx);font-family:"Barlow Semi Condensed";font-weight:800;font-size:16px}
 .hero{background:radial-gradient(120% 140% at 0% 0%,rgba(var(--acg),.28),transparent 55%),var(--card)!important;padding:16px}
@@ -428,7 +428,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28o';
+const BUILD='2026-12-28p';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -503,7 +503,7 @@ let edit=null, view=new Date(), dsel=hoy(), tab='ini', arm=null, modo='entrar', 
 // ---------- navegación ----------
 const IC={ini:'<path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M8 14h2M14 14h2M8 17.5h2"/>',tr:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',plan:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>'};
 const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',calc:'Calculadora',plan:'Plan'},extra={aj:'Ajustes'};
-function go(t){tab=t;for(const k in {...tabs,...extra})$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t]||extra[t];$('fab').hidden=t==='calc'||t==='aj';setTimeout(bloqueo,0);
+function go(t){tab=t;for(const k in {...tabs,...extra})$('v-'+k).hidden=k!==t;$('ttl').textContent=t==='ini'?'Bienvenido Millonario':(tabs[t]||extra[t]);$('ttl').classList.toggle('slog',t==='ini');$('fab').hidden=t==='calc'||t==='aj';setTimeout(bloqueo,0);
  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${k==='calc'?'Calcular':v}</button>`).join('');scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 $('ircta').onclick=()=>go('aj');
