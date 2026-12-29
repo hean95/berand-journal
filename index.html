@@ -116,7 +116,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 #v-ini .k{padding:8px 9px 7px;border-radius:14px}
 #v-ini .k b{font-size:19px;padding-inline-end:16px}
 #v-ini .k span{font-size:11.5px;line-height:1.2}
-#v-ini .k small{display:none}.kd{text-align:start;align-items:stretch;font:inherit;color:var(--tx);cursor:pointer;border:0}.kd::before{content:'›';position:absolute;top:6px;right:9px;color:var(--mu);font-size:16px}
+#v-ini .k small{display:none}.kdt{font-style:normal;font-family:"Source Sans 3",sans-serif;font-size:11px;font-weight:600;color:var(--mu);margin-left:2px}.kd{text-align:start;align-items:stretch;justify-content:flex-start;gap:0;font:inherit;color:var(--tx);cursor:pointer;border:0}.kd::before{content:'›';position:absolute;top:6px;right:9px;color:var(--mu);font-size:16px}
 #v-ini .k::after{left:9px;right:9px}
 #v-ini .inf{top:4px;right:3px}
 #v-ini .eqc{padding:10px 12px 8px}
@@ -428,7 +428,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28t';
+const BUILD='2026-12-28u';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -582,11 +582,15 @@ function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.
  window.boxI=box;
  const cc=c.filter(o=>o.reglas.length),dp=cc.length?Math.round(cc.filter(full).length/cc.length*100):null;
  const gan=c.filter(o=>pl(o)>0).length,per2=c.filter(o=>pl(o)<0).length;
- const vie=new Date(lun);vie.setDate(lun.getDate()+4);const kv=iso(vie),dias={};
- c.filter(o=>o.fecha>=kl&&o.fecha<=kv).forEach(o=>dias[o.fecha]=(dias[o.fecha]||0)+pl(o));
- const peor=Object.entries(dias).filter(([,v])=>v<0).sort((x,y)=>x[1]-y[1])[0];
- const boxD=peor?`<button type="button" class="card k kd" data-dia="${esc(peor[0])}" aria-label="Ver ${esc(fdate(peor[0]))} en el calendario"><span>Día más bajo · ${esc(new Date(peor[0]+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric'}))}</span><b class="dn">${esc(usd(Math.round(peor[1]*100)/100))}</b></button>`:box('Día más bajo','—','','','El día con peor resultado de esta semana (lunes a viernes). Se reinicia cada lunes. Si no tienes días negativos, sale vacío.');
- $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Trades ganadores',gan,'','up','Cuántos trades cerraste en positivo, sin importar el monto.')+box('Trades perdedores',per2,'',per2?'dn':'','Cuántos trades cerraste en negativo, sin importar el monto.')+boxD+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',V().filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
+ const dias={};mes.forEach(o=>dias[o.fecha]=(dias[o.fecha]||0)+pl(o));const ds=Object.entries(dias);
+ const bajo=ds.filter(([,v])=>v<0).sort((x,y)=>x[1]-y[1])[0],alto=ds.filter(([,v])=>v>0).sort((x,y)=>y[1]-x[1])[0];
+ const boxDia=(t,d,k,info)=>d?`<button type="button" class="card k kd" data-dia="${esc(d[0])}" aria-label="Ver ${esc(fdate(d[0]))} en el calendario"><span>${t}</span><b class="${k}">${esc(sg(Math.round(d[1]*100)/100))} <em class="kdt">${esc(new Date(d[0]+'T12:00').toLocaleDateString('es',{weekday:'short',day:'numeric'}))}</em></b></button>`:box(t,'—','','',info);
+ $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')
+  +box('Trades ganadores',gan,'','up','Cuántos trades cerraste en positivo, sin importar el monto.')
+  +box('Trades perdedores',per2,'',per2?'dn':'','Cuántos trades cerraste en negativo, sin importar el monto.')
+  +box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')
+  +boxDia('Día más alto',alto,'up','El día con mejor resultado de este mes, sumando todos sus trades. Al tocarlo te lleva a ese día en el calendario.')
+  +boxDia('Día más bajo',bajo,'dn','El día con peor resultado de este mes, sumando todos sus trades. Si no tienes días negativos, sale vacío. Al tocarlo te lleva a ese día en el calendario.');
  curva(c);
 }
 const eq=$('eq');let eqData=[];
