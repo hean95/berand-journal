@@ -376,7 +376,8 @@ nav button[aria-current=page] svg{stroke-width:2.2}
 
 <style>
 #ov{position:fixed;inset:0;z-index:9;background:rgba(5,8,20,.7);display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--card);border:1px solid var(--ln);border-radius:24px 24px 0 0;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet .fg{gap:6px 10px}.sheet label{font-size:12px}.sheet input,.sheet select,.sheet textarea{min-height:38px;padding:7px 10px;margin-top:2px;border-radius:10px}.sheet .seg{margin-top:2px}.sheet .seg button{min-height:30px;padding:3px}.sheet h2{font-size:18px}.sheet #riesgo{font-size:13px;margin:8px 0}.sheet #gbtn{padding:11px!important;font-size:16px!important}.sheet .ckd summary{padding:8px 0}.sheet .ck{padding:7px 0;font-size:14px}.sheet details summary.mu{padding:4px 0!important}
+.sheet{background:var(--card);border:1px solid var(--ln);border-radius:24px 24px 0 0;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
 .sheet header{display:flex;justify-content:space-between;align-items:center}
 .ck{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--tx);padding:9px 0;border-bottom:1px solid var(--ln)}
 .ck input{width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;border-radius:6px;border:2px solid var(--mu);background:none;display:grid;place-items:center}
@@ -395,13 +396,15 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <label style="margin-top:10px">Plan o cuenta<select id="fplan"></select></label>
 <details id="ckd" class="ckd"><summary><span class="ckt"><span>Checklist antes de entrar</span><span id="ntxt"></span></span><span class="bar"><i id="nbar" style="width:0"></i></span></summary>
 <div id="checks"></div></details>
-<div class="g" style="margin-top:14px">
+<div class="g fg" style="margin-top:10px">
 <label>Símbolo<input id="sym" placeholder="QQQ" required maxlength="8" autocapitalize="characters" autocomplete="off"></label>
 <div><span class="mu" style="font-size:13px">Tipo</span><div class="seg" id="tiposeg"><button type="button" data-v="CALL" aria-pressed="true">CALL</button><button type="button" data-v="PUT" aria-pressed="false">PUT</button></div><input type="hidden" id="tipo" value="CALL"></div>
 <label>Strike<input type="number" inputmode="decimal" step="0.01" min="0" id="strike" required></label>
 <label>Contratos<input type="number" inputmode="numeric" min="1" step="1" id="cant" value="1" required></label>
 <label>Prima de entrada<input type="number" inputmode="decimal" step="0.01" min="0.01" id="ent" placeholder="0.50" required></label>
+<label>Hora de entrada<input type="time" id="hora"></label>
 <label>Prima de salida<input type="number" inputmode="decimal" step="0.01" min="0" id="sal" placeholder="vacío = abierta"></label>
+<label>Hora de salida<input type="time" id="hcierre"></label>
 <label>Fecha<input type="date" id="fecha" required></label>
 <label>Vencimiento<input type="date" id="venc"></label>
 </div>
@@ -428,7 +431,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-29b';
+const BUILD='2026-12-29c';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -529,7 +532,7 @@ async function entrar(u){user=u;demo=false;$('demo').hidden=true;$('salir').text
  catch(e){$('carga').innerHTML='No se pudieron cargar tus datos. Revisa tu conexión y <button id="reint">Reintentar</button>';$('reint').onclick=()=>entrar(u)}}
 
 // ---------- hoja para anotar ----------
-const F=['fecha','sym','tipo','strike','venc','cant','ent','sal','com','rc','rp','nota'];
+const F=['fecha','sym','tipo','strike','venc','cant','ent','sal','com','rc','rp','nota','hora','hcierre'];
 function setTipo(v){$('tipo').value=v;for(const b of $('tiposeg').children)b.setAttribute('aria-pressed',b.dataset.v===v)}
 $('tiposeg').onclick=e=>{const v=e.target.dataset.v;if(v)setTipo(v)};
 function checks(sel=[]){$('checks').innerHTML=S.reglas.map((r,i)=>`<label class="ck"><input type="checkbox" id="r${i}" ${sel.includes(r)?'checked':''}>${esc(r)}</label>`).join('')}
@@ -544,7 +547,7 @@ function riesgo(){const P=planDe($('fplan').value)||{cta:S.cta,max:S.max,mref:S.
  if(ent>0)x+=` · si va en contra, sal en ${stop.toFixed(2)} (−${P.mper}%)`;
  el.textContent=x;el.className=w?'wn':'mu'}
 $('f').addEventListener('input',riesgo);
-function abrir(o){edit=o?.id||null;$('f').reset();setTipo('CALL');$('fecha').value=hoy();$('msg').textContent='';$('ckd').open=false;$('fplan').value=o?.plan&&planDe(o.plan)?o.plan:(planDe(S.act)?S.act:S.planes[0]?.id||'');
+function abrir(o){edit=o?.id||null;$('f').reset();setTipo('CALL');$('fecha').value=hoy();$('hora').value=o?'':new Date().toTimeString().slice(0,5);$('msg').textContent='';$('ckd').open=false;$('fplan').value=o?.plan&&planDe(o.plan)?o.plan:(planDe(S.act)?S.act:S.planes[0]?.id||'');
  if(o){F.forEach(k=>$(k).value=o[k]??'');setTipo(o.tipo);if(o.com||o.rc||o.nota)$('f').querySelector('details').open=true}
  checks(o?.ok||[]);$('ftit').textContent=o?'Editar operación':'Nueva operación';riesgo();$('ov').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('sym').focus(),50)}
 function cerrar(){$('ov').hidden=true;document.body.style.overflow='';edit=null}
@@ -553,7 +556,7 @@ $('ov').onclick=e=>{if(e.target===$('ov'))cerrar()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)cerrar()});
 $('f').onsubmit=async e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).value.trim());o.sym=o.sym.toUpperCase();
  if((+o.rc>0)!==(+o.rp>0)){$('msg').textContent='El refuerzo necesita contratos y prima.';return}
- o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);o.plan=$('fplan').value||null;{const pv=edit?S.ops.find(x=>x.id===edit)||{}:{};o.hora=pv.hora||'';o.fcierre=pv.fcierre||'';o.hcierre=pv.hcierre||'';o.tarifas=pv.tarifas??null;o.ejec=pv.ejec||[]}
+ o.reglas=[...S.reglas];o.ok=S.reglas.filter((r,i)=>$('r'+i).checked);o.plan=$('fplan').value||null;{const pv=edit?S.ops.find(x=>x.id===edit)||{}:{};o.hora=o.hora||'';o.hcierre=abierta(o)?'':(o.hcierre||'');o.fcierre=abierta(o)?'':(pv.fcierre||o.fecha);o.tarifas=pv.tarifas??null;o.ejec=pv.ejec||[]}
  $('gbtn').disabled=true;$('msg').textContent='Guardando…';
  try{const g=await api.guardar(o,edit);S.ops=S.ops.filter(x=>x.id!==g.id).concat(g);cerrar();render();toast(o.ok.length===o.reglas.length?'Guardada ✓ Cumpliste tu plan':'Guardada ✓');if(pl(g)>0)confeti()}
  catch(err){$('msg').textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'}
@@ -822,15 +825,15 @@ function leerSchwab(F){const H=F[0].map(x=>x.trim().toLowerCase()),ix=n=>H.index
   mov.push({sym:m[1],venc:fechaUS(m[2]),strike:String(+m[3]),pc:m[4]==='C'?'CALL':'PUT',t,f:fechaUS(r[iD]),h:'',grp:'n'+n,q:Math.abs(dinero(r[iQ])),p:dinero(r[iP]),fee:Math.abs(dinero(iF>=0?r[iF]:0)),n:-n})});
  return{mov,omit,cortos}}
 function leerTOS(F,hi){const H=F[hi].map(x=>x.trim().toLowerCase()),ix=n=>H.indexOf(n);
- const iD=ix('date'),iT=ix('type'),iDe=ix('description'),iR=ix('ref num'),iM=ix('misc fees'),iC=ix('commissions');
+ const iD=ix('date'),iTm=ix('time'),iT=ix('type'),iDe=ix('description'),iR=ix('ref num')>=0?ix('ref num'):ix('ref #'),iM=ix('misc fees'),iC=ix('commissions')>=0?ix('commissions'):ix('commissions & fees');
  let omit=0,cortos=0;const mov=[];
  F.slice(hi+1).forEach((r,n)=>{const d=(r[iDe]||'').trim(),tp=(r[iT]||'').trim();
   const m=d.match(/^(BOT|SOLD)\s+([+-]?\d+)\s+([A-Z.\/]+)\s+100(?:\s+\([^)]*\))*\s+(\d{1,2})\s+([A-Z]{3})\s+(\d{2})\s+([\d.]+)\s+(CALL|PUT)\s+@([\d.]+)/i);
   if(tp&&tp!=='TRD'||!m){omit++;return}
   const q=parseInt(m[2],10),bot=m[1].toUpperCase()==='BOT';
   if(bot&&q<0||!bot&&q>0){cortos++;return}
-  const dm=(r[iD]||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*(?:(\d{1,2}):(\d{2})\s*([AP]M))?/i);if(!dm){omit++;return}
-  const yy=dm[3].length===2?'20'+dm[3]:dm[3];let hh=dm[4]?+dm[4]%12+(/p/i.test(dm[6])?12:0):null;
+  const dtx=(r[iD]||'')+(iTm>=0?' '+(r[iTm]||''):''),dm=dtx.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s*(?:(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP]M)?)?/i);if(!dm){omit++;return}
+  const yy=dm[3].length===2?'20'+dm[3]:dm[3];let hh=dm[4]?(dm[6]?+dm[4]%12+(/p/i.test(dm[6])?12:0):+dm[4]):null;
   mov.push({sym:m[3].toUpperCase(),venc:`20${m[6]}-${p2(MES[m[5].toUpperCase()]||1)}-${p2(m[4])}`,strike:String(+m[7]),pc:m[8].toUpperCase(),t:bot?'B':'S',
    f:`${yy}-${p2(dm[1])}-${p2(dm[2])}`,h:hh==null?'':`${p2(hh)}:${dm[5]}`,grp:(r[iR]||'').trim()||(r[iD]||''),q:Math.abs(q),p:+m[9],
    fee:Math.abs(dinero(r[iM]))+Math.abs(dinero(r[iC])),tar:Math.abs(dinero(r[iM])),ref:(r[iR]||'').trim(),n:-n})});
