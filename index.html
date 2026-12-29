@@ -280,43 +280,8 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <div class="g" id="pk"></div>
 <h3 style="margin-top:14px">Qué regla te saltas más</h3><div id="rules"></div></div></details>
 </section>
-<section id="v-mer" hidden>
-<style>
-#v-mer .card{padding:10px;margin-top:8px}
-.mtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.mtop .chips{flex:1}
-.msym button{min-height:34px;padding:4px 12px;font-size:14px;font-weight:700;border-radius:999px}
-.msym button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b0e17}
-[data-modo=claro] .msym button[aria-pressed=true]{color:#fff}
-.mbus{display:flex;gap:6px;margin-top:8px}.mbus input::placeholder{text-transform:none}#mtape{min-height:46px}#cfil button{min-height:30px;padding:2px 10px;font-size:12px;border-radius:999px}#cfil button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b0e17}[data-modo=claro] #cfil button[aria-pressed=true]{color:#fff}
-.cdia{font-size:12px;font-weight:700;color:var(--mu);margin:10px 2px 2px;text-transform:capitalize}.cdia:first-child{margin-top:0}
-.cev{display:grid;grid-template-columns:44px 8px minmax(0,1fr);gap:8px;align-items:center;padding:6px 2px;border-top:1px solid var(--ln);font-size:13.5px;line-height:1.25}
-.cev .hr{font-variant-numeric:tabular-nums;color:var(--mu);font-size:12.5px}.cev i{width:8px;height:8px;border-radius:50%;background:#f59e0b}.cev i.alto{background:var(--dn)}
-.cev small{display:block;color:var(--mu);font-size:12px}.cev.pas{opacity:.5}.cev.prox{background:rgba(var(--acg),.12);border-radius:8px}.cev.prox .hr{color:var(--ac);font-weight:700}
-.pill{display:inline-block;font-size:10.5px;font-weight:700;background:var(--ac);color:#0b0e17;border-radius:999px;padding:0 6px;margin-inline-start:6px;vertical-align:1px}.mbus input{min-height:38px;padding:7px 10px;font-size:16px;text-transform:uppercase}.mbus button{min-height:38px}
-.mint{min-height:34px;padding:4px 10px;font-size:14px;border-radius:999px;gap:4px}
-.mint svg{width:14px;height:14px;transition:transform .2s}.mint[aria-expanded=true] svg{transform:rotate(180deg)}
-#mints{margin-top:8px}#mints button{min-height:32px;padding:3px 11px;font-size:13px;border-radius:999px}
-#mints button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#0b0e17}[data-modo=claro] #mints button[aria-pressed=true]{color:#fff}
-.tvb{border-radius:4px;overflow:visible;margin-top:8px}
-#mchart{height:min(56svh,420px)}
-.mseg{display:flex;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:8px}
-.mseg button{flex:1;border:0;background:none;min-height:34px;font-size:14px;color:var(--mu)}
-.mseg button[aria-pressed=true]{background:var(--c2);color:var(--tx)}
-.tvc{color:var(--mu);font-size:14px;text-align:center;padding:24px 8px}
-</style>
-<div class="card" style="padding:8px"><div class="tvb" id="mtape" style="margin:0"></div></div>
-<div class="card">
-<div class="mtop"><div class="chips msym" id="msym"></div><button type="button" class="mint" id="mintb" aria-expanded="false" aria-controls="mints"><span id="mintv">5m</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-<div class="chips" id="mints" hidden></div>
-<form class="mbus" id="mbus"><input id="mq" placeholder="Buscar empresa: AAPL, NVDA…" autocomplete="off" autocapitalize="characters" maxlength="20" aria-label="Buscar símbolo"><button class="p">Ver</button></form>
-<div class="tvb" id="mchart"><div class="tvc">Cargando gráfico…</div></div>
-</div>
-<p class="mu" style="font-size:12px;margin:8px 2px 0">Gráfico y precios de TradingView. Pueden tener algo de retraso.</p>
-</section>
 <section id="v-aj" hidden>
 <style>
-.planlnk{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:start;justify-content:flex-start;font-weight:400}.planlnk b{display:block;font-size:16px}.planlnk small{display:block;color:var(--mu);font-size:13px}.planlnk::after{content:'›';margin-inline-start:auto;color:var(--mu);font-size:20px}
 .acc{margin-top:10px;background:var(--card);border:1px solid var(--ln);border-radius:16px}
 .acc summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;font-weight:600;font-size:16px}
 .acc summary::-webkit-details-marker{display:none}
@@ -333,7 +298,6 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 .sw input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
 .sw input:checked{background:var(--ac)}.sw input:checked::after{left:23px}
 </style>
-<button type="button" class="acc planlnk" id="irplan"><span class="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></span><span><b>Mi plan</b><small>Cuenta, límites, reglas y disciplina</small></span></button>
 <details class="acc" open><summary><span class="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Perfil</summary><div class="in">
 <label>Nombre visible<input id="pnom" maxlength="40" autocomplete="nickname"></label>
 <label style="margin-top:10px">Correo electrónico (solo lectura)<input id="pmail" readonly></label>
@@ -464,7 +428,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-29a';
+const BUILD='2026-12-29b';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -537,12 +501,12 @@ function ejemplos(){const r=REGLAS,out=[],d=new Date();let n=0;
 let edit=null, view=new Date(), dsel=hoy(), tab='ini', arm=null, modo='entrar', abierto=null;
 
 // ---------- navegación ----------
-const IC={mer:'<path d="M4 19V9M9 19V5M14 19v-7M19 19V8"/><path d="M3 21h18"/>',ini:'<path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M8 14h2M14 14h2M8 17.5h2"/>',tr:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',plan:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>'};
-const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',mer:'Mercado',calc:'Calculadora'},extra={aj:'Ajustes',plan:'Plan'};
-function go(t){tab=t;for(const k in {...tabs,...extra})$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t]||extra[t];$('slg').hidden=t!=='ini';$('fab').hidden=t==='calc'||t==='aj'||t==='mer';if(t==='mer')mercado();setTimeout(bloqueo,0);
+const IC={ini:'<path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M8 14h2M14 14h2M8 17.5h2"/>',tr:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',plan:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>'};
+const tabs={ini:'Inicio',cal:'Calendario',tr:'Trades',calc:'Calculadora',plan:'Plan'},extra={aj:'Ajustes'};
+function go(t){tab=t;for(const k in {...tabs,...extra})$('v-'+k).hidden=k!==t;$('ttl').textContent=tabs[t]||extra[t];$('slg').hidden=t!=='ini';$('fab').hidden=t==='calc'||t==='aj';setTimeout(bloqueo,0);
  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" ${k===t?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${k==='calc'?'Calcular':v}</button>`).join('');scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
-$('ircta').onclick=()=>go('aj');$('irplan').onclick=()=>go('plan');
+$('ircta').onclick=()=>go('aj');
 function pantalla(p){$('carga').hidden=p!=='carga';$('login').hidden=p!=='login';$('app').hidden=p!=='app'}
 
 // ---------- cuenta ----------
@@ -821,7 +785,7 @@ const guardaP=()=>{try{localStorage.setItem(PK,JSON.stringify({modo:P.modo,confe
 function aplicaTema(){const r=document.documentElement;['--ac','--acd','--acg'].forEach(v=>r.style.removeProperty(v));
  r.dataset.modo=P.modo;document.querySelector('meta[name=theme-color]').content=P.modo==='claro'?'#f2f4fa':'#0b0e17';
  $('temas').innerHTML=Object.entries(MODOS).map(([k,v])=>`<button type="button" data-t="${k}" aria-pressed="${k===P.modo}"><svg viewBox="0 0 24 24" aria-hidden="true">${v[1]}</svg>${v[0]}</button>`).join('')}
-$('temas').onclick=e=>{const b=e.target.closest('button');if(b){P.modo=b.dataset.t;guardaP();aplicaTema();draw();if(merModo){merModo=null}}};
+$('temas').onclick=e=>{const b=e.target.closest('button');if(b){P.modo=b.dataset.t;guardaP();aplicaTema();draw()}};
 aplicaTema();
 function perfil(){const nm=(demo?'Trader':(user?.user_metadata?.nombre||user?.email||'B')).trim();$('avat').textContent=(nm[0]||'B').toUpperCase();$('pmail').value=demo?'ejemplo@berand.app':(user?.email||'');$('pnom').value=demo?'Trader de ejemplo':(user?.user_metadata?.nombre||'');
  const n=$('pnom').value;$('ttl').dataset.n=n}
@@ -928,35 +892,6 @@ function bloqueo(){fija=false;document.documentElement.classList.remove('fija');
  if(a<=n-4){fija=true;document.documentElement.classList.add('fija')}}
 document.addEventListener('touchmove',e=>{if(fija&&!e.target.closest('#ov,#dv,#pop'))e.preventDefault()},{passive:false});
 addEventListener('resize',()=>{if(FIJAS[tab])bloqueo()});
-
-// ---------- mercado (TradingView) ----------
-const TVS='https://s3.tradingview.com/external-embedding/embed-widget-';
-const MK='berand-mer';let M={sym:'NASDAQ:QQQ',iv:'5'};try{Object.assign(M,JSON.parse(localStorage.getItem(MK))||{})}catch(e){}
-const guardaM=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
-const MSYM=[['QQQ','NASDAQ:QQQ'],['SPY','AMEX:SPY'],['IWM','AMEX:IWM'],['DIA','AMEX:DIA']];
-const MINT=[['1m','1'],['5m','5'],['15m','15'],['30m','30'],['1h','60'],['4h','240'],['1D','D'],['1S','W']];
-let merModo=null,merNews=false;
-const oscuro=()=>P.modo!=='claro';
-function tvw(id,tipo,cfg){const box=$(id);box.innerHTML='';const c=document.createElement('div');c.className='tradingview-widget-container';c.style.height='100%';
- const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';c.appendChild(w);
- const sc=document.createElement('script');sc.src=TVS+tipo+'.js';sc.async=true;sc.text=JSON.stringify(cfg);c.appendChild(sc);box.appendChild(c)}
-function merChips(){const n=MSYM.some(([,v])=>v===M.sym)?'':M.sym.split(':').pop();
- $('msym').innerHTML=MSYM.map(([t,v])=>`<button type="button" data-v="${v}" aria-pressed="${v===M.sym}">${t}</button>`).join('')+(n?`<button type="button" data-v="${esc(M.sym)}" aria-pressed="true">${esc(n)}</button>`:'');
- $('mints').innerHTML=MINT.map(([t,v])=>`<button type="button" data-v="${v}" aria-pressed="${v===M.iv}">${t}</button>`).join('');
- $('mintv').textContent=(MINT.find(([,v])=>v===M.iv)||['5m'])[0]}
-function merGrafico(){merChips();const d=oscuro();
- tvw('mchart','advanced-chart',{autosize:true,symbol:M.sym,interval:M.iv,timezone:'America/New_York',theme:d?'dark':'light',style:'1',locale:'es',
-  backgroundColor:d?'rgba(20,24,38,1)':'rgba(255,255,255,1)',gridColor:d?'rgba(38,44,65,0.6)':'rgba(216,221,235,0.6)',hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:false,allow_symbol_change:false,save_image:false,calendar:false,support_host:'https://www.tradingview.com'})}
-function mercado(){const d=oscuro()?'dark':'light';if(merModo===d)return;merModo=d;
- tvw('mtape','ticker-tape',{symbols:[...MSYM,['VIX','TVC:VIX'],['NVDA','NASDAQ:NVDA'],['TSLA','NASDAQ:TSLA'],['AAPL','NASDAQ:AAPL']].map(([t,v])=>({proName:v,title:t})),showSymbolLogo:true,isTransparent:false,displayMode:'regular',colorTheme:d,locale:'es'});
- merGrafico();
-
-}
-$('msym').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==M.sym){M.sym=b.dataset.v;guardaM();merGrafico()}};
-$('mintb').onclick=()=>{const o=$('mints').hidden;$('mints').hidden=!o;$('mintb').setAttribute('aria-expanded',o)};
-$('mints').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('mints').hidden=true;$('mintb').setAttribute('aria-expanded','false');if(b.dataset.v!==M.iv){M.iv=b.dataset.v;guardaM();merGrafico()}};
-$('mbus').onsubmit=e=>{e.preventDefault();const q=$('mq').value.trim().toUpperCase().replace(/\s+/g,'');if(!/^[A-Z0-9.:!_-]{1,20}$/.test(q))return;M.sym=q;guardaM();$('mq').value='';$('mq').blur();merGrafico()};
-
 // ---------- aviso de versión nueva ----------
 async function revisaVersion(){if(location.protocol!=='https:'||/claude|anthropic/.test(location.hostname))return;
  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('upd').hidden=false}catch(e){}}
