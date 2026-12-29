@@ -405,7 +405,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28f';
+const BUILD='2026-12-28g';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -590,7 +590,7 @@ function cal(){const y=view.getFullYear(),m=view.getMonth(),k0=`${y}-${String(m+
  $('mes').innerHTML=esc(view.toLocaleDateString('es',{month:'long'}))+` <span class="mu" style="font-size:16px">${y}</span>`;
  const delMes=V().filter(o=>o.fecha.startsWith(k0)),mt=sum(delMes.filter(o=>!abierta(o)).map(pl));
  $('mesres').innerHTML=`Resultado del mes <b class="${cls(mt)}">${esc(sg(Math.round(mt*100)/100))}</b>`;
- const finde=delMes.some(o=>{const d=new Date(o.fecha+'T12:00').getDay();return d===0||d===6}),nd=finde?7:5;
+ const finde=false,nd=5;
  $('grid').style.setProperty('--dias',nd);$('grid').className='cal'+(finde?' siete':'');
  let h=['L','M','M','J','V','S','D'].slice(0,nd).concat('Sem.').map(d=>`<div class="hd">${d}</div>`).join('');
  const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7)),last=new Date(y,m+1,0);
