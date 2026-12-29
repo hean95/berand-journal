@@ -425,7 +425,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28l';
+const BUILD='2026-12-28m';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -836,10 +836,10 @@ let IMP=null;
 function procesar(txt){const v=$('impv');v.hidden=false;
  try{const r=leerHistorial(txt),ex=new Map(S.ops.map(o=>[claveOp(o),o]));
   const nuevos=[],act=[];let rep=0;
-  r.ops.forEach(o=>{const e=ex.get(claveOp(o));if(!e)nuevos.push(o);else if(abierta(e)&&!abierta(o))act.push({...e,sal:o.sal,com:o.com,rc:o.rc,rp:o.rp,hora:e.hora||o.hora});else rep++});
+  r.ops.forEach(o=>{const e=ex.get(claveOp(o));if(!e)nuevos.push(o);else if(abierta(e)&&!abierta(o))act.push({...e,sal:o.sal,com:o.com,rc:o.rc,rp:o.rp,hora:e.hora||o.hora});else if(!e.hora&&o.hora)act.push({...e,hora:o.hora});else rep++});
   IMP={nuevos,act};const ab=nuevos.filter(abierta).length;
   if(!nuevos.length&&!act.length){v.innerHTML=`<p>No hay operaciones nuevas en este archivo${rep?` (${rep} ya estaban)`:''}.</p><button id="impx">Cerrar</button>`;return}
-  v.innerHTML=`<p><b>${nuevos.length} operaciones nuevas</b>${ab?` (${ab} abierta${ab>1?'s':''})`:''}${act.length?`, ${act.length} que ahora están cerradas`:''}${rep?`, ${rep} que ya tenías`:''}.</p>
+  v.innerHTML=`<p><b>${nuevos.length} operaciones nuevas</b>${ab?` (${ab} abierta${ab>1?'s':''})`:''}${act.length?`, ${act.length} que se actualizan (cierre u hora)`:''}${rep?`, ${rep} que ya tenías`:''}.</p>
   <p class="mu">Se ignoraron las filas que no son opciones, como transferencias o dividendos${r.cortos?`, y ${r.cortos} de ventas en corto, que aún no se pueden importar`:''}.</p>
   <label>Guardar en el plan<select id="impp">${S.planes.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></label>
   <div class="acts" style="margin-top:10px"><button class="p" id="impok" style="flex:1">Importar</button><button id="impx">Cancelar</button></div><p class="mu" id="impm" style="margin:8px 0 0"></p>`;
