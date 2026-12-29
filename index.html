@@ -404,7 +404,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-28d';
+const BUILD='2026-12-28e';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -551,7 +551,7 @@ function inicio(){const c=cerradas(),k=hoy().slice(0,7),mes=c.filter(o=>o.fecha.
  $('hper').innerHTML=per('Hoy',c.filter(o=>o.fecha===kh))+per('Semana',c.filter(o=>o.fecha>=kl&&o.fecha<=kh))+per('Mes',mes);
  const box=(t,v,sub,k='',info='')=>`<div class="card k"><span>${t}</span>${info?`<button class="inf" data-it="${esc(t)}" data-i="${esc(info)}" aria-label="Qué es ${esc(t)}">ⓘ</button>`:''}<b class="${k}">${v}</b><small>${sub}</small></div>`;
  window.boxI=box;
- const dp=c.length?Math.round(c.filter(full).length/c.length*100):null;
+ const cc=c.filter(o=>o.reglas.length),dp=cc.length?Math.round(cc.filter(full).length/cc.length*100):null;
  $('kpis').innerHTML=box('Tasa de acierto',m.wr==null?'—':m.wr.toFixed(1)+'%','de todos tus trades','','Porcentaje de tus trades cerrados que terminaron en ganancia.')+box('Factor de ganancia',m.pf===Infinity?'—':f2(m.pf),m.pf===Infinity?'aún sin pérdidas':'ganado ÷ perdido',m.pf==null||m.pf===Infinity?'':m.pf>=1?'up':'dn','Todo lo que ganaste dividido entre todo lo que perdiste. Más de 1 significa que ganas más de lo que pierdes.')+box('Promedio R:R',f2(m.rr),m.rr==null?'falta un trade ganador y uno perdedor':'ganancia media ÷ pérdida media','','Tu ganancia promedio dividida entre tu pérdida promedio. Un 0.5 quiere decir que cuando pierdes, pierdes el doble de lo que ganas cuando ganas.')+box('Máx. caída',m.dd?usd(m.dd):'$0','desde tu mejor punto',m.dd<0?'dn':'','Lo más que bajó tu resultado acumulado desde su punto más alto. Mide cuánto puede doler una mala racha.')+box('Disciplina',dp==null?'—':dp+'%','trades cumpliendo tu plan',dp==null?'':dp>=70?'up':'wn','Porcentaje de tus trades en los que marcaste todas las reglas de tu checklist antes de entrar.')+box('Abiertas',V().filter(abierta).length,'sin cerrar','','Operaciones que anotaste sin prima de salida. No cuentan en los resultados hasta que las cierres.');
  curva(c);
 }
@@ -651,11 +651,11 @@ function lista(){const q=$('q').value.trim().toUpperCase(),l=[...V()].filter(o=>
 $('q').oninput=lista;
 
 function planStats(){const all=[...V()].sort((a,b)=>a.fecha.localeCompare(b.fecha)),k=hoy().slice(0,7),mes=all.filter(o=>o.fecha.startsWith(k));
- let racha=0;for(let i=all.length-1;i>=0&&full(all[i]);i--)racha++;
+ let racha=0;const conR=all.filter(o=>o.reglas.length);for(let i=conR.length-1;i>=0&&full(conR[i]);i--)racha++;
  const box=window.boxI||((t,v,sub,c='')=>`<div class="card k"><span>${t}</span><b class="${c}">${v}</b><small>${sub}</small></div>`);
- const dm=mes.length?Math.round(mes.filter(full).length/mes.length*100):null;
+ const mr=mes.filter(o=>o.reglas.length),dm=mr.length?Math.round(mr.filter(full).length/mr.length*100):null;
  $('ndisc').textContent=dm==null?'':`${dm}% este mes`;
- $('pk').innerHTML=box('Racha actual',racha,racha===1?'trade seguido cumpliendo':'trades seguidos cumpliendo',racha?'up':'','Cuántos trades seguidos, contando desde el último, hiciste cumpliendo todas tus reglas.')+box('Disciplina del mes',dm==null?'—':dm+'%',`${mes.filter(full).length} de ${mes.length} trades`,dm==null?'':dm>=70?'up':'wn','Porcentaje de los trades de este mes en los que cumpliste todo tu checklist.');
+ $('pk').innerHTML=box('Racha actual',racha,racha===1?'trade seguido cumpliendo':'trades seguidos cumpliendo',racha?'up':'','Cuántos trades seguidos, contando desde el último, hiciste cumpliendo todas tus reglas.')+box('Disciplina del mes',dm==null?'—':dm+'%',`${mr.filter(full).length} de ${mr.length} trades`,dm==null?'':dm>=70?'up':'wn','Porcentaje de los trades de este mes en los que cumpliste todo tu checklist.');
  const rs=S.reglas.map(r=>{const l=all.filter(o=>o.reglas.includes(r)),c=l.filter(o=>o.ok.includes(r)).length;return{r,n:l.length,p:l.length?c/l.length*100:null}}).sort((a,b)=>(a.p??101)-(b.p??101));
  $('rules').innerHTML=rs.length?rs.map(x=>`<div class="rule"><div><span>${esc(x.r)}</span><b class="${x.p==null?'':x.p>=80?'up':x.p>=50?'wn':'dn'}">${x.p==null?'—':Math.round(x.p)+'%'}</b></div><div class="bar"><i style="width:${x.p??0}%"></i></div></div>`).join('')+'<p class="mu" style="margin:12px 0 0">Porcentaje de trades en que cumpliste cada regla. La de arriba es la que más te saltas.</p>':'<p class="mu">Escribe tus reglas abajo.</p>'}
 
