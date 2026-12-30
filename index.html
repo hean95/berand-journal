@@ -315,7 +315,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 <label style="margin-top:10px">Confirmar contraseña<input type="password" id="pw2" autocomplete="new-password" placeholder="Repite la nueva contraseña"></label>
 <div class="acts" style="margin-top:10px"><button id="pwb">Actualizar contraseña</button></div><p id="pwm" class="mu" aria-live="polite" style="margin:6px 0 0"></p></div></details>
 <details class="acc"><summary><span class="ai"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span>Aplicación</summary><div class="in">
-<p class="mu" style="margin-top:0">Berand Journal · versión de prueba. No es asesoría financiera. Tus operaciones son privadas: solo tú puedes verlas.</p>
+<div class="acts" style="margin:0 0 10px"><button id="forzar" class="p" style="flex:1">Buscar actualización</button></div><p class="mu" style="margin-top:0;font-size:12px">Versión instalada: <span id="verv"></span></p><p class="mu">Berand Journal · versión de prueba. No es asesoría financiera. Tus operaciones son privadas: solo tú puedes verlas.</p>
 <div class="acts"><button id="salir">Cerrar sesión</button></div><p class="mu" id="quien" style="margin:8px 0 0"></p></div></details>
 <details class="acc"><summary><span class="ai" style="background:var(--dnb);color:var(--dn)"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></span>Datos de la cuenta</summary><div class="in">
 <p class="mu" style="margin-top:0">Nada de esto se puede deshacer. Si quieres guardar algo, haz un respaldo antes.</p>
@@ -436,7 +436,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-30a';
+const BUILD='2026-12-30b';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -908,7 +908,14 @@ async function revisaVersion(){if(location.protocol!=='https:'||/claude|anthropi
  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('upd').hidden=false}catch(e){}}
 $('updb').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisaVersion()});
-setTimeout(revisaVersion,3000);setInterval(revisaVersion,5*60*1000);
+addEventListener('pageshow',()=>setTimeout(revisaVersion,800));addEventListener('focus',()=>revisaVersion());
+setTimeout(revisaVersion,1500);setInterval(revisaVersion,60*1000);
+$('verv').textContent=BUILD;
+$('forzar').onclick=async()=>{const b=$('forzar');b.disabled=true;b.textContent='Buscando…';
+ try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);
+  if(m&&m[1]!==BUILD){b.textContent='Actualizando…';location.replace(location.pathname+'?v='+Date.now());return}
+  b.textContent='Ya tienes la última versión ✓'}catch(e){b.textContent='Sin conexión, intenta otra vez'}
+ setTimeout(()=>{b.disabled=false;b.textContent='Buscar actualización'},2500)};
 // ---------- arranque ----------
 const vistaPrevia=/claude|anthropic/.test(location.hostname);
 if(vistaPrevia||!window.supabase){if(!window.supabase&&!vistaPrevia){$('lmsg').textContent='No se pudo conectar con el servidor. Puedes ver el ejemplo o recargar.'}
