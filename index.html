@@ -233,6 +233,11 @@ main{max-width:720px;margin:0 auto;padding:0 16px calc(150px + env(safe-area-ins
 .cq{display:flex;flex-direction:column;justify-content:space-between;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:6px 6px 4px}
 .cq span{font-size:11px;color:var(--mu);text-align:center}.cq .step{border:0;margin:0;padding:0;background:none}.cq .step b{min-width:28px}
 #cPct button{min-height:32px;padding:2px 6px;font-size:13px}
+.cman{flex:1;display:flex;align-items:center;background:var(--c2);border:1px solid var(--ln);border-radius:999px;padding:0 8px 0 4px;min-width:0}
+.cman input{min-height:30px!important;height:30px;width:100%;margin:0;padding:0 2px!important;border:0;background:none;text-align:center;font-size:16px;font-weight:700;color:var(--tx)}
+.cman span{font-size:13px;font-weight:700;color:var(--mu)}
+.cman.on{background:var(--ac);border-color:var(--ac)}.cman.on input,.cman.on span{color:#0b0e17}[data-modo=claro] .cman.on input,[data-modo=claro] .cman.on span{color:#fff}
+.cman input::placeholder{color:var(--mu)}.cman input{-moz-appearance:textfield}.cman input::-webkit-inner-spin-button,.cman input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pad{gap:6px;margin-top:8px}.pad button{min-height:42px;font-size:22px;border-radius:12px}#v-calc .lines{margin-top:4px}#v-calc .lines .col div{padding:2px 0}
 </style>
 <section id="v-calc" hidden>
@@ -431,7 +436,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-29d';
+const BUILD='2026-12-30a';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -739,16 +744,18 @@ $('reset').onclick=async e=>{const b=e.currentTarget;if(!b.classList.contains('a
 
 
 // ---------- calculadora de limit ----------
-const PCTS0=[10,15,20,30,50,100];const CK='berand-calc2';let C={p:'',n:1,pct:30,com:0.66,pos:0.67};
-try{const g=JSON.parse(localStorage.getItem(CK))||{};if(PCTS0.includes(g.pct))C.pct=g.pct}catch(e){}
-const guardaC=()=>{try{localStorage.setItem(CK,JSON.stringify({pct:C.pct}))}catch(e){}};
-const PCTS=[10,15,20,30,50,100];
+const PCTS0=[15,20,30,50,100];const CK='berand-calc2';let C={p:'',n:1,pct:30,man:null,com:0.66,pos:0.67};
+try{const g=JSON.parse(localStorage.getItem(CK))||{};if(+g.man>0)C.man=+g.man;if(PCTS0.includes(g.pct)||(C.man&&g.pct===C.man))C.pct=g.pct}catch(e){}
+const guardaC=()=>{try{localStorage.setItem(CK,JSON.stringify({pct:C.pct,man:C.man}))}catch(e){}};
+const PCTS=PCTS0;
 const u2=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const u0=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
 const limDe=(t,n)=>Math.ceil(t/(100*n)*100-1e-9)/100;
 function calcular(){const pr=(parseInt(C.p,10)||0)/100,n=C.n,costo=pr*100*n,gan=costo*C.pct/100,meta=costo+gan,com=(C.com+C.pos)*n,comR=Math.ceil(com-1e-9);
  $('cDisp').textContent='$'+(parseInt(C.p,10)||0);$('cDispS').textContent=pr?`En el broker: ${pr.toFixed(2)}${n>1?` · total ${u0(costo)}`:''}`:'50 = contrato de 0.50';$('cCant').textContent=n;
- $('cPct').innerHTML=[...new Set(PCTS.concat(C.pct))].sort((a,b)=>a-b).map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===C.pct}">${v}%</button>`).join('');
+ if(!$('cMan'))$('cPct').innerHTML=PCTS.map(v=>`<button type="button" data-v="${v}">${v}%</button>`).join('')+`<label class="cman"><input id="cMan" type="number" inputmode="decimal" min="1" max="1000" step="1" placeholder="%" aria-label="Porcentaje manual" value="${C.man||''}"><span>%</span></label>`;
+ for(const b of $('cPct').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===C.pct);
+ $('cPct').querySelector('.cman').classList.toggle('on',!PCTS.includes(C.pct));
  if(!pr){C.lim=null;$('cLim').innerHTML='— <span style="font-size:16px;color:#bfe9d8;font-weight:600">escribe el precio abajo</span>';const L0=a=>`<div><span>${a}</span><b>—</b></div>`;$('cLines').innerHTML=`<div class="col"><div class="st"><span>Cómo sale</span></div>${L0('Pagas')}${L0('Plan '+C.pct+'%')}${L0('Comisiones')}</div><div class="col"><div class="st"><span>Si vendes en —</span></div>${L0('Recibes')}${L0('Pagaste')}${L0('Comisiones')}${L0('Limpio')}</div><div class="nt">Escribe 50 para un contrato de 0.50, 125 para 1.25.</div>`;return}
  const limR=C.lim=limDe(meta+comR,n),limX=limDe(meta+com,n),netR=limR*100*n-costo-com,netX=limX*100*n-costo-com;
  $('cLim').innerHTML=limR.toFixed(2)+` <span style="font-size:18px;color:#bfe9d8;font-weight:600">= $${Math.round(limR*100)} por contrato</span>`;
@@ -763,7 +770,8 @@ $('cPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=C.p;
  else{const k=b.textContent;if(v.length>=5||(v===''&&k==='0'))return;v+=k}
  C.p=v;calcular()};
 $('cMenos').onclick=()=>{C.n=Math.max(1,C.n-1);calcular()};$('cMas').onclick=()=>{C.n=Math.min(500,C.n+1);calcular()};
-$('cPct').onclick=e=>{const v=+e.target.dataset.v;if(v){C.pct=v;guardaC();calcular()}};
+$('cPct').onclick=e=>{const v=+e.target.dataset.v;if(v){C.pct=v;guardaC();calcular()}else if(e.target.closest('.cman')&&C.man&&C.pct!==C.man){C.pct=C.man;guardaC();calcular()}};
+$('cPct').addEventListener('input',e=>{if(e.target.id!=='cMan')return;const v=+e.target.value;if(v>0&&v<=1000){C.man=v;C.pct=v}else if(!e.target.value){C.man=null;if(!PCTS.includes(C.pct))C.pct=30}guardaC();calcular()});
 
 $('cAnota').onclick=()=>{abrir();if(C.p){$('ent').value=(parseInt(C.p,10)/100).toFixed(2);if(C.lim)$('sal').value=C.lim.toFixed(2);$('cant').value=C.n;riesgo()}};
 calcular();
