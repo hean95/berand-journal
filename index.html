@@ -436,7 +436,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),lin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 {
-const BUILD='2026-12-30b';
+const BUILD='2026-12-30c';
 const SB_URL='https://dwzrblsjfzlzvsyyeuzb.supabase.co', SB_KEY='sb_publishable_8iC_3Jlckq2xngkEAABYKA_q4YwR962';
 const $=i=>document.getElementById(i);
 const REGLAS=['Zona de soporte/resistencia identificada','Medias móviles revisadas','Temporalidades revisadas','Sé cuánto estoy dispuesto a perder'];
@@ -910,6 +910,7 @@ $('updb').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisaVersion()});
 addEventListener('pageshow',()=>setTimeout(revisaVersion,800));addEventListener('focus',()=>revisaVersion());
 setTimeout(revisaVersion,1500);setInterval(revisaVersion,60*1000);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('verv').textContent=BUILD;
 $('forzar').onclick=async()=>{const b=$('forzar');b.disabled=true;b.textContent='Buscando…';
  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);
